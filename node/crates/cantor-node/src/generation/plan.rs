@@ -30,6 +30,7 @@ pub(crate) struct GenerationPlan {
     /// audio act starts at `encode`, its source to latents (`diffuse` on an
     /// engine without it): there is nothing to plan or code.
     pub(super) entry: Option<Stage>,
+    pub(super) codes_after_encode: bool,
     /// For an extension: the source's samples and where they sit in the
     /// result, to be put back exactly after decoding.
     pub(super) restore: Option<SourceRestore>,
@@ -235,6 +236,19 @@ pub(crate) async fn resolve(
         extensions: fields,
     };
 
+    let codes_after_encode = work.generation.audio.as_ref().is_some_and(|prompt| {
+        variant.capabilities.as_ref().is_some_and(|caps| {
+            caps.0.iter().any(|cap| {
+                cap.kind == prompt.act.capability()
+                    && cap.stages.as_ref().is_some_and(|stages| {
+                        stages.starts_with(&[
+                            cantor_proto::GenerationStage::Encode,
+                            cantor_proto::GenerationStage::Codes,
+                        ])
+                    })
+            })
+        })
+    });
     let restore = audio.and_then(|(_, prepared, restore)| {
         restore.map(|offset_seconds| SourceRestore {
             source: prepared.path,
@@ -246,6 +260,7 @@ pub(crate) async fn resolve(
         components,
         options,
         request,
+        codes_after_encode,
         entry: work.generation.audio.as_ref().map(|_| Stage::Encode),
         restore,
     })

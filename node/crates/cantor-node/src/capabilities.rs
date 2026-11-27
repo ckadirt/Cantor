@@ -737,7 +737,7 @@ mod tests {
     }
 
     #[test]
-    fn the_published_catalog_declares_and_binds_acestep_audio() {
+    fn the_published_catalog_declares_and_binds_each_models_audio() {
         let catalog = Catalog::parse(include_str!("../../../../relay/public/catalog/v1.json"))
             .expect("published catalog");
         let engine = (
@@ -777,6 +777,13 @@ mod tests {
                         model.name,
                         variant.tag
                     );
+                } else if model.name == "yue2" {
+                    assert_eq!(kinds, [CapabilityKind::Cover]);
+                    assert_eq!(
+                        act_ids(&advertised_acts(Some(&declared), &shown)),
+                        ["version"]
+                    );
+                    assert_eq!(variant.components.len(), 5);
                 } else {
                     assert!(
                         kinds.is_empty(),

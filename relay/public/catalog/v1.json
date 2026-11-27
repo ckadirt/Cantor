@@ -1502,8 +1502,58 @@
               ]
             }
           ],
-          "capabilities": [],
-          "acts": []
+          "capabilities": [
+            {
+              "kind": "cover",
+              "stages": [
+                "encode",
+                "codes",
+                "diffuse",
+                "decode"
+              ],
+              "max_source_seconds": 360
+            }
+          ],
+          "acts": [
+            {
+              "id": "version",
+              "label": "A version",
+              "needs": "cover",
+              "sources": [
+                "song",
+                "upload"
+              ],
+              "inputs": [
+                {
+                  "kind": "words",
+                  "offers": [
+                    "same",
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": false,
+                  "from_source": true,
+                  "default": "Full-band arrangement following the supplied score."
+                }
+              ]
+            }
+          ],
+          "audio": {
+            "source_field": "src_audio_path",
+            "cover": {
+              "song": [
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "cot": "full"
+                  }
+                }
+              ]
+            }
+          }
         },
         {
           "tag": "3b-balanced",
@@ -1598,8 +1648,58 @@
               ]
             }
           ],
-          "capabilities": [],
-          "acts": []
+          "capabilities": [
+            {
+              "kind": "cover",
+              "stages": [
+                "encode",
+                "codes",
+                "diffuse",
+                "decode"
+              ],
+              "max_source_seconds": 360
+            }
+          ],
+          "acts": [
+            {
+              "id": "version",
+              "label": "A version",
+              "needs": "cover",
+              "sources": [
+                "song",
+                "upload"
+              ],
+              "inputs": [
+                {
+                  "kind": "words",
+                  "offers": [
+                    "same",
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": false,
+                  "from_source": true,
+                  "default": "Full-band arrangement following the supplied score."
+                }
+              ]
+            }
+          ],
+          "audio": {
+            "source_field": "src_audio_path",
+            "cover": {
+              "song": [
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "cot": "full"
+                  }
+                }
+              ]
+            }
+          }
         },
         {
           "tag": "3b-fast",
@@ -1694,8 +1794,58 @@
               ]
             }
           ],
-          "capabilities": [],
-          "acts": []
+          "capabilities": [
+            {
+              "kind": "cover",
+              "stages": [
+                "encode",
+                "codes",
+                "diffuse",
+                "decode"
+              ],
+              "max_source_seconds": 360
+            }
+          ],
+          "acts": [
+            {
+              "id": "version",
+              "label": "A version",
+              "needs": "cover",
+              "sources": [
+                "song",
+                "upload"
+              ],
+              "inputs": [
+                {
+                  "kind": "words",
+                  "offers": [
+                    "same",
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": false,
+                  "from_source": true,
+                  "default": "Full-band arrangement following the supplied score."
+                }
+              ]
+            }
+          ],
+          "audio": {
+            "source_field": "src_audio_path",
+            "cover": {
+              "song": [
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "cot": "full"
+                  }
+                }
+              ]
+            }
+          }
         }
       ]
     }

@@ -58,6 +58,7 @@ impl GenerationDriver for NativeGenerationDriver {
             options,
             request,
             entry,
+            codes_after_encode,
             restore,
         } = plan;
         let result = run_generation(
@@ -69,7 +70,11 @@ impl GenerationDriver for NativeGenerationDriver {
             &components,
             options,
             &request,
-            Entry { entry, restore },
+            Entry {
+                entry,
+                restore,
+                codes_after_encode,
+            },
             &mut self.cached,
         );
         // Native engines may retain budgeted stage caches even with this flag
@@ -83,6 +88,7 @@ impl GenerationDriver for NativeGenerationDriver {
 
 /// Where an audio act enters, and what it puts back after decoding.
 struct Entry {
+    codes_after_encode: bool,
     entry: Option<Stage>,
     restore: Option<SourceRestore>,
 }
@@ -160,6 +166,14 @@ fn run_generation(
     // that run recorded, even on an engine that would now start elsewhere (an
     // upgrade that added ENCODE must not add a stage this job never ran).
     let listens = listens(work);
+    if entry.codes_after_encode
+        && !(first == Stage::Encode && engine.supports(Stage::Codes) && !listens)
+    {
+        return Err(WorkerFailure::permanent(
+            ErrorCode::ModelUnavailable,
+            "This engine cannot run the declared score-guided audio stages.",
+        ));
+    }
     if listens && !(first == Stage::Encode && engine.supports(Stage::Listen)) {
         return Err(WorkerFailure::permanent(
             ErrorCode::ModelUnavailable,
@@ -167,7 +181,12 @@ fn run_generation(
         ));
     }
     if selected.source.is_none() {
-        let plan = actual_plan(first, |stage| engine.supports(stage), listens);
+        let plan = actual_plan(
+            first,
+            |stage| engine.supports(stage),
+            listens,
+            entry.codes_after_encode,
+        );
         let updated = state
             .lock()
             .map_err(|_| WorkerFailure::internal("Node state is unavailable."))?
@@ -307,7 +326,7 @@ fn run_generation(
                 if stage == Stage::Listen {
                     record_heard(state, work, generation.heard());
                 }
-                let next = next_engine_stage(stage, listens)
+                let next = next_engine_stage(stage, listens, entry.codes_after_encode)
                     .context("decode handled above")
                     .map_err(WorkerFailure::from_internal)?;
                 let reference = persist_checkpoint(
@@ -577,7 +596,10 @@ pub(crate) fn current_stage(
     Ok(checkpoints::engine_stage(stage))
 }
 
-fn next_engine_stage(stage: Stage, listens: bool) -> Option<Stage> {
+fn next_engine_stage(stage: Stage, listens: bool, codes_after_encode: bool) -> Option<Stage> {
+    if stage == Stage::Encode && codes_after_encode {
+        return Some(Stage::Codes);
+    }
     checkpoints::next_stage(checkpoints::protocol_stage(stage), listens)
         .map(checkpoints::engine_stage)
 }
@@ -590,11 +612,19 @@ fn listens(work: &WorkItem) -> bool {
     work.generation.audio.is_some() && work.generation.caption.trim().is_empty()
 }
 
-fn actual_plan(first: Stage, supports: impl Fn(Stage) -> bool, listens: bool) -> Vec<PlanStage> {
+fn actual_plan(
+    first: Stage,
+    supports: impl Fn(Stage) -> bool,
+    listens: bool,
+    codes_after_encode: bool,
+) -> Vec<PlanStage> {
     let stages = if first == Stage::Encode {
         let mut stages = vec![Stage::Encode];
         if listens {
             stages.push(Stage::Listen);
+        }
+        if codes_after_encode {
+            stages.push(Stage::Codes);
         }
         stages.extend([Stage::Diffuse, Stage::Decode]);
         stages
@@ -644,24 +674,28 @@ mod tests {
     #[test]
     fn actual_arc_follows_the_entry_and_supported_engine_stages() {
         assert_eq!(
-            actual_plan(Stage::Plan, |_| true, false),
+            actual_plan(Stage::Plan, |_| true, false, false),
             plan_stages([Plan, Codes, Diffuse, Decode])
         );
         assert_eq!(
-            actual_plan(Stage::Codes, |stage| stage != Stage::Plan, false),
+            actual_plan(Stage::Codes, |stage| stage != Stage::Plan, false, false),
             plan_stages([Codes, Diffuse, Decode])
         );
         assert_eq!(
-            actual_plan(Stage::Encode, |_| true, false),
+            actual_plan(Stage::Encode, |_| true, false, false),
             plan_stages([Encode, Diffuse, Decode])
+        );
+        assert_eq!(
+            actual_plan(Stage::Encode, |_| true, false, true),
+            plan_stages([Encode, Codes, Diffuse, Decode])
         );
         // A caption left to the source: the model listens after encoding.
         assert_eq!(
-            actual_plan(Stage::Encode, |_| true, true),
+            actual_plan(Stage::Encode, |_| true, true, false),
             plan_stages([Encode, Listen, Diffuse, Decode])
         );
         assert_eq!(
-            actual_plan(Stage::Diffuse, |_| true, false),
+            actual_plan(Stage::Diffuse, |_| true, false, false),
             plan_stages([Diffuse, Decode])
         );
     }
