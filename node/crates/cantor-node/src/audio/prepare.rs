@@ -95,12 +95,76 @@ pub fn restore_source(
     true
 }
 
+/// Preserve both channels of the prepared master. The decoder also rendered
+/// the short context it used for conditioning; only its final seconds are new.
+pub(crate) fn append_tail(
+    audio: &mut crate::generate::Audio,
+    source: &Pcm,
+    added: u32,
+) -> Result<()> {
+    let rate = audio.sample_rate;
+    let frames = audio.frames();
+    let generated: usize = (u64::from(rate) * u64::from(added)).try_into()?;
+    if rate == 0 || source.rate == 0 || generated == 0 || generated > frames || source.frames() == 0
+    {
+        bail!("continuation does not contain the requested ending");
+    }
+    let wanted: usize = (u64::from(source.rate) * u64::from(added)).try_into()?;
+    let mut planar = Vec::with_capacity(2 * (source.frames() + wanted));
+    for (channel, samples) in audio.planar.chunks_exact(frames).enumerate() {
+        let tail = &samples[frames - generated..];
+        planar.extend(source.interleaved.iter().skip(channel).step_by(2));
+        let previous = *planar.last().unwrap();
+        // Ease the first five milliseconds of the new side into the master.
+        let join = (source.rate / 200).max(1) as usize;
+        for i in 0..wanted {
+            let position = i as f64 * f64::from(rate) / f64::from(source.rate);
+            let left = (position as usize).min(tail.len() - 1);
+            let right = (left + 1).min(tail.len() - 1);
+            let value = tail[left] + (tail[right] - tail[left]) * position.fract() as f32;
+            let mix = (i.min(join) as f32) / join as f32;
+            planar.push(previous * (1.0 - mix) + value * mix);
+        }
+    }
+    audio.planar = planar;
+    audio.sample_rate = source.rate;
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use cantor_proto::{AudioAct, AudioPrompt, AudioSource};
     use tempfile::tempdir;
 
     use super::{SOURCE_FILE, prepare, restore_source};
+
+    #[test]
+    fn extension_preserves_stereo_master_and_appends_only_requested_time() {
+        use crate::{audio::pcm::Pcm, generate::Audio};
+        for rate in [44100, 48000] {
+            let source = Pcm {
+                rate,
+                interleaved: vec![0.5, -0.25, 0.75, -0.5],
+            };
+            let mut audio = Audio {
+                sample_rate: 48000,
+                planar: [
+                    vec![0.0; 48000],
+                    vec![0.3; 48000],
+                    vec![0.0; 48000],
+                    vec![-0.2; 48000],
+                ]
+                .concat(),
+            };
+            super::append_tail(&mut audio, &source, 1).unwrap();
+            let (l, r) = audio.planar.split_at(audio.frames());
+            assert_eq!(l.len(), rate as usize + 2);
+            assert_eq!(&l[..3], &[0.5, 0.75, 0.75]);
+            assert_eq!(&r[..3], &[-0.25, -0.5, -0.5]);
+            assert_eq!((l[1000], r[1000]), (0.3, -0.2));
+            assert!(super::append_tail(&mut audio, &source, 3).is_err());
+        }
+    }
     use crate::audio::pcm::{Pcm, read_wav16, write_wav16};
 
     fn prompt(act: AudioAct, tile: Option<u32>) -> AudioPrompt {

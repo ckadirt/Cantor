@@ -132,6 +132,10 @@ pub struct CoverStop {
 /// ends in seconds of the source's timeline, before it (negative) or past it.
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 pub struct ExtendBinding {
+    /// The decoder returns a short context and ending. Append only the ending
+    /// to the prepared source at its own sample rate.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub append_tail: bool,
     #[serde(default)]
     pub fields: BTreeMap<String, Value>,
     pub start_field: String,

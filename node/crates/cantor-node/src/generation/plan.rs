@@ -39,7 +39,13 @@ pub(crate) struct GenerationPlan {
 #[derive(Clone, Debug)]
 pub(crate) struct SourceRestore {
     pub(super) source: PathBuf,
-    pub(super) offset_seconds: f64,
+    pub(super) placement: SourcePlacement,
+}
+
+#[derive(Clone, Debug)]
+pub(super) enum SourcePlacement {
+    Overlay(f64),
+    AppendTail(u32),
 }
 
 pub(crate) async fn resolve(
@@ -250,9 +256,9 @@ pub(crate) async fn resolve(
         })
     });
     let restore = audio.and_then(|(_, prepared, restore)| {
-        restore.map(|offset_seconds| SourceRestore {
+        restore.map(|placement| SourceRestore {
             source: prepared.path,
-            offset_seconds,
+            placement,
         })
     });
     Ok(GenerationPlan {
@@ -277,7 +283,7 @@ async fn resolve_audio(
     (
         std::collections::BTreeMap<String, serde_json::Value>,
         prepare::PreparedSource,
-        Option<f64>,
+        Option<SourcePlacement>,
     ),
     WorkerFailure,
 > {
@@ -345,6 +351,13 @@ async fn resolve_audio(
             )
         },
     )?;
-    let restore = acts::kept_source_seconds(prompt);
+    let restore = acts::kept_source_seconds(prompt).map(|offset| {
+        match (binding.extend.as_ref(), prompt.extend_seconds) {
+            (Some(binding), Some(added)) if binding.append_tail => {
+                SourcePlacement::AppendTail(added)
+            }
+            _ => SourcePlacement::Overlay(offset),
+        }
+    });
     Ok((fields, prepared, restore))
 }

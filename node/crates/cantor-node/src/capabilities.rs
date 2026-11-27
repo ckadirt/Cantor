@@ -541,6 +541,7 @@ mod tests {
                 tune: Vec::new(),
             }),
             extend: Some(ExtendBinding {
+                append_tail: false,
                 fields: Default::default(),
                 start_field: "repainting_start".into(),
                 end_field: "repainting_end".into(),
@@ -778,10 +779,10 @@ mod tests {
                         variant.tag
                     );
                 } else if model.name == "yue2" {
-                    assert_eq!(kinds, [CapabilityKind::Cover]);
+                    assert_eq!(kinds, [CapabilityKind::Cover, CapabilityKind::Extend]);
                     assert_eq!(
                         act_ids(&advertised_acts(Some(&declared), &shown)),
-                        ["version", "hum"]
+                        ["version", "hum", "longer"]
                     );
                     assert_eq!(variant.components.len(), 5);
                 } else {

@@ -280,7 +280,7 @@ fn run_generation(
                 }
                 let mut audio = generation.audio().map_err(WorkerFailure::from_internal)?;
                 if let Some(restore) = &entry.restore {
-                    restore_source(&mut audio, restore);
+                    restore_source(&mut audio, restore).map_err(WorkerFailure::from_internal)?;
                 }
                 let finalizing = state
                     .lock()
@@ -422,10 +422,21 @@ fn planned_lyrics(input: &[u8]) -> Option<String> {
         .map(str::to_owned)
 }
 
-fn restore_source(audio: &mut crate::generate::Audio, restore: &SourceRestore) {
+fn restore_source(
+    audio: &mut crate::generate::Audio,
+    restore: &SourceRestore,
+) -> anyhow::Result<()> {
+    use super::plan::SourcePlacement;
+    let offset_seconds = match restore.placement {
+        SourcePlacement::AppendTail(added) => {
+            let source = crate::audio::pcm::read_wav16(&restore.source)?;
+            return crate::audio::prepare::append_tail(audio, &source, added);
+        }
+        SourcePlacement::Overlay(offset) => offset,
+    };
     match crate::audio::pcm::read_wav16(&restore.source) {
         Ok(source) => {
-            let offset = (restore.offset_seconds * f64::from(audio.sample_rate)).round() as usize;
+            let offset = (offset_seconds * f64::from(audio.sample_rate)).round() as usize;
             if !crate::audio::prepare::restore_source(
                 &mut audio.planar,
                 audio.sample_rate,
@@ -440,6 +451,7 @@ fn restore_source(audio: &mut crate::generate::Audio, restore: &SourceRestore) {
         }
         Err(error) => eprintln!("audio.restore_failed cause={error:#}"),
     }
+    Ok(())
 }
 
 /// Write what the model heard into the job's request, so the recipe says what

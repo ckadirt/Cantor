@@ -1512,6 +1512,16 @@
                 "decode"
               ],
               "max_source_seconds": 360
+            },
+            {
+              "kind": "extend",
+              "stages": [
+                "encode",
+                "codes",
+                "diffuse",
+                "decode"
+              ],
+              "max_total_seconds": 360
             }
           ],
           "acts": [
@@ -1560,6 +1570,34 @@
                   "required": true
                 }
               ]
+            },
+            {
+              "id": "longer",
+              "label": "Longer",
+              "needs": "extend",
+              "sources": [
+                "song"
+              ],
+              "inputs": [
+                {
+                  "kind": "added_length",
+                  "step_seconds": 30,
+                  "at": [
+                    "end"
+                  ]
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
             }
           ],
           "audio": {
@@ -1582,6 +1620,15 @@
                   }
                 }
               ]
+            },
+            "extend": {
+              "fields": {
+                "source_mode": "extend",
+                "cot": "off"
+              },
+              "start_field": "extend_start",
+              "end_field": "extend_end",
+              "append_tail": true
             }
           }
         },
@@ -1688,6 +1735,16 @@
                 "decode"
               ],
               "max_source_seconds": 360
+            },
+            {
+              "kind": "extend",
+              "stages": [
+                "encode",
+                "codes",
+                "diffuse",
+                "decode"
+              ],
+              "max_total_seconds": 360
             }
           ],
           "acts": [
@@ -1736,6 +1793,34 @@
                   "required": true
                 }
               ]
+            },
+            {
+              "id": "longer",
+              "label": "Longer",
+              "needs": "extend",
+              "sources": [
+                "song"
+              ],
+              "inputs": [
+                {
+                  "kind": "added_length",
+                  "step_seconds": 30,
+                  "at": [
+                    "end"
+                  ]
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
             }
           ],
           "audio": {
@@ -1758,6 +1843,15 @@
                   }
                 }
               ]
+            },
+            "extend": {
+              "fields": {
+                "source_mode": "extend",
+                "cot": "off"
+              },
+              "start_field": "extend_start",
+              "end_field": "extend_end",
+              "append_tail": true
             }
           }
         },
@@ -1864,6 +1958,16 @@
                 "decode"
               ],
               "max_source_seconds": 360
+            },
+            {
+              "kind": "extend",
+              "stages": [
+                "encode",
+                "codes",
+                "diffuse",
+                "decode"
+              ],
+              "max_total_seconds": 360
             }
           ],
           "acts": [
@@ -1912,6 +2016,34 @@
                   "required": true
                 }
               ]
+            },
+            {
+              "id": "longer",
+              "label": "Longer",
+              "needs": "extend",
+              "sources": [
+                "song"
+              ],
+              "inputs": [
+                {
+                  "kind": "added_length",
+                  "step_seconds": 30,
+                  "at": [
+                    "end"
+                  ]
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
             }
           ],
           "audio": {
@@ -1934,6 +2066,15 @@
                   }
                 }
               ]
+            },
+            "extend": {
+              "fields": {
+                "source_mode": "extend",
+                "cot": "off"
+              },
+              "start_field": "extend_start",
+              "end_field": "extend_end",
+              "append_tail": true
             }
           }
         }

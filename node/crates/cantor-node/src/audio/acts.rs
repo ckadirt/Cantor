@@ -65,6 +65,9 @@ pub fn engine_fields(
             }
             let (start, end) = match prompt.extend_at.unwrap_or(ExtendAt::End) {
                 ExtendAt::End => (seconds, seconds + added),
+                ExtendAt::Start if extend.append_tail => {
+                    bail!("this model extends songs at the end")
+                }
                 ExtendAt::Start => (-added, 0.0),
             };
             fields.extend(extend.fields.clone());
