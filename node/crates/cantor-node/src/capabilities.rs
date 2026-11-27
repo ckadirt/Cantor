@@ -781,7 +781,7 @@ mod tests {
                     assert_eq!(kinds, [CapabilityKind::Cover]);
                     assert_eq!(
                         act_ids(&advertised_acts(Some(&declared), &shown)),
-                        ["version"]
+                        ["version", "hum"]
                     );
                     assert_eq!(variant.components.len(), 5);
                 } else {

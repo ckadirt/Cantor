@@ -1539,6 +1539,27 @@
                   "default": "Full-band arrangement following the supplied score."
                 }
               ]
+            },
+            {
+              "id": "hum",
+              "label": "A tune",
+              "needs": "cover",
+              "sources": [
+                "tune"
+              ],
+              "inputs": [
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
             }
           ],
           "audio": {
@@ -1549,6 +1570,15 @@
                   "closeness": 0.5,
                   "fields": {
                     "cot": "full"
+                  }
+                }
+              ],
+              "tune": [
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "source_mode": "hum",
+                    "cot": "melody"
                   }
                 }
               ]
@@ -1685,6 +1715,27 @@
                   "default": "Full-band arrangement following the supplied score."
                 }
               ]
+            },
+            {
+              "id": "hum",
+              "label": "A tune",
+              "needs": "cover",
+              "sources": [
+                "tune"
+              ],
+              "inputs": [
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
             }
           ],
           "audio": {
@@ -1695,6 +1746,15 @@
                   "closeness": 0.5,
                   "fields": {
                     "cot": "full"
+                  }
+                }
+              ],
+              "tune": [
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "source_mode": "hum",
+                    "cot": "melody"
                   }
                 }
               ]
@@ -1831,6 +1891,27 @@
                   "default": "Full-band arrangement following the supplied score."
                 }
               ]
+            },
+            {
+              "id": "hum",
+              "label": "A tune",
+              "needs": "cover",
+              "sources": [
+                "tune"
+              ],
+              "inputs": [
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
             }
           ],
           "audio": {
@@ -1841,6 +1922,15 @@
                   "closeness": 0.5,
                   "fields": {
                     "cot": "full"
+                  }
+                }
+              ],
+              "tune": [
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "source_mode": "hum",
+                    "cot": "melody"
                   }
                 }
               ]
