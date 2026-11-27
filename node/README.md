@@ -85,7 +85,7 @@ edited manually.
 
 ## Models
 
-The catalog at `https://cantorfm.com/catalog/v1.json` lists models,
+The catalog at `https://cantorfm.com/catalog/v2.json` lists models,
 variants and their component blobs. It is data: hosting can move and variants
 can be added without touching an installed node.
 

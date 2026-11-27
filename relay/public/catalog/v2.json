@@ -1,0 +1,2084 @@
+{
+  "schema": 1,
+  "models": [
+    {
+      "name": "acestep",
+      "licence": "Apache-2.0",
+      "variants": [
+        {
+          "tag": "1.5-fast",
+          "components": [
+            {
+              "role": "lm",
+              "blob": "sha256:bdaf9e292d4470f31c19cafeaca1b74936a114667e3a85e5d33b65247e9908ec",
+              "url": "https://ckpts.cantorfm.com/acestep-1.5/acestep-5Hz-lm-0.6B-Q8_0.gguf",
+              "bytes": 709846656,
+              "quant": "Q8_0"
+            },
+            {
+              "role": "dit",
+              "blob": "sha256:a241c9a721e3704cb04b17ce6a40c9aa714d3ee5cf49c2219972020eb761f5a4",
+              "url": "https://ckpts.cantorfm.com/acestep-1.5/acestep-v15-turbo-Q5_K_M.gguf",
+              "bytes": 1700140224,
+              "quant": "Q5_K_M"
+            },
+            {
+              "role": "vae",
+              "blob": "sha256:0599862ac5d15cd308e1d2e368373aea6c02e25ebd1737ad4a4562a0901b0ef8",
+              "url": "https://ckpts.cantorfm.com/acestep-1.5/vae-BF16.gguf",
+              "bytes": 337420928,
+              "quant": "BF16"
+            },
+            {
+              "role": "embed",
+              "blob": "sha256:972f23255e46adfe744a0eb9a0039f3c63988f65753b0968d776e8b27168c321",
+              "url": "https://ckpts.cantorfm.com/shared/Qwen3-Embedding-0.6B-Q8_0.gguf",
+              "bytes": 784144960,
+              "quant": "Q8_0"
+            }
+          ],
+          "defaults": {
+            "steps": 8,
+            "cfg": 1.0
+          },
+          "needs": {
+            "vram_bytes": 4294967296,
+            "vram_bytes_resident": 5368709120,
+            "backends": [
+              "cuda12",
+              "vulkan",
+              "cpu"
+            ]
+          },
+          "stages": [
+            "plan",
+            "codes",
+            "diffuse",
+            "decode"
+          ],
+          "lyrics": {
+            "can_generate": true,
+            "requires_lyrics": false,
+            "instrumental_text": "[Instrumental]",
+            "writer_label": "ACESTEP'S"
+          },
+          "parameters": [
+            {
+              "kind": "integer",
+              "key": "inference_steps",
+              "label": "Steps",
+              "default": 8,
+              "minimum": 1,
+              "maximum": 200,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "guidance_scale",
+              "label": "Guidance",
+              "default": 1.0,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "lm_temperature",
+              "label": "Lyric temperature",
+              "default": 0.85,
+              "minimum": 0.05,
+              "maximum": 2,
+              "step": 0.05
+            },
+            {
+              "kind": "number",
+              "key": "lm_cfg_scale",
+              "label": "Lyric guidance",
+              "default": 2,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            }
+          ],
+          "capabilities": [
+            {
+              "kind": "cover",
+              "max_source_seconds": 600
+            },
+            {
+              "kind": "extend",
+              "max_total_seconds": 600
+            },
+            {
+              "kind": "timbre"
+            }
+          ],
+          "audio": {
+            "source_field": "src_audio_path",
+            "reference_field": "ref_audio_path",
+            "cover": {
+              "song": [
+                {
+                  "closeness": 0.0,
+                  "fields": {
+                    "task_type": "cover-nofsq",
+                    "audio_cover_strength": 0.8
+                  }
+                },
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "task_type": "cover-nofsq",
+                    "audio_cover_strength": 0.5
+                  }
+                },
+                {
+                  "closeness": 1.0,
+                  "fields": {
+                    "task_type": "cover-nofsq",
+                    "audio_cover_strength": 0.375
+                  }
+                }
+              ],
+              "tune": [
+                {
+                  "closeness": 0.0,
+                  "fields": {
+                    "task_type": "cover",
+                    "audio_cover_strength": 0.9
+                  }
+                },
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "task_type": "cover",
+                    "audio_cover_strength": 0.7
+                  }
+                },
+                {
+                  "closeness": 1.0,
+                  "fields": {
+                    "task_type": "cover",
+                    "audio_cover_strength": 0.5
+                  }
+                }
+              ]
+            },
+            "extend": {
+              "fields": {
+                "task_type": "repaint"
+              },
+              "start_field": "repainting_start",
+              "end_field": "repainting_end"
+            }
+          },
+          "acts": [
+            {
+              "id": "version",
+              "label": "A version",
+              "needs": "cover",
+              "sources": [
+                "song",
+                "upload"
+              ],
+              "inputs": [
+                {
+                  "kind": "follow",
+                  "stops": [
+                    0.0,
+                    0.5,
+                    1.0
+                  ]
+                },
+                {
+                  "kind": "voice"
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "same",
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": false,
+                  "from_source": true
+                }
+              ]
+            },
+            {
+              "id": "longer",
+              "label": "Longer",
+              "needs": "extend",
+              "sources": [
+                "song"
+              ],
+              "inputs": [
+                {
+                  "kind": "added_length",
+                  "step_seconds": 30,
+                  "at": [
+                    "end",
+                    "start"
+                  ]
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "hum",
+              "label": "A tune",
+              "needs": "cover",
+              "sources": [
+                "tune"
+              ],
+              "inputs": [
+                {
+                  "kind": "follow",
+                  "stops": [
+                    0.0,
+                    0.5,
+                    1.0
+                  ]
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "tile"
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "1.5-balanced",
+          "components": [
+            {
+              "role": "lm",
+              "blob": "sha256:726f99a82f050b32ebc5c5e36acaa9d7acd06bfe5e579a62b00e0d0d6d0b7ec6",
+              "url": "https://ckpts.cantorfm.com/acestep-1.5/acestep-5Hz-lm-1.7B-Q8_0.gguf",
+              "bytes": 1975837568,
+              "quant": "Q8_0"
+            },
+            {
+              "role": "dit",
+              "blob": "sha256:3fab14cf0d8efa249edf49b6fd0392bac54f1a80514567a5ae4164853339ecb3",
+              "url": "https://ckpts.cantorfm.com/acestep-1.5/acestep-v15-sftturbo50-Q8_0.gguf",
+              "bytes": 2549527936,
+              "quant": "Q8_0"
+            },
+            {
+              "role": "vae",
+              "blob": "sha256:0599862ac5d15cd308e1d2e368373aea6c02e25ebd1737ad4a4562a0901b0ef8",
+              "url": "https://ckpts.cantorfm.com/acestep-1.5/vae-BF16.gguf",
+              "bytes": 337420928,
+              "quant": "BF16"
+            },
+            {
+              "role": "embed",
+              "blob": "sha256:972f23255e46adfe744a0eb9a0039f3c63988f65753b0968d776e8b27168c321",
+              "url": "https://ckpts.cantorfm.com/shared/Qwen3-Embedding-0.6B-Q8_0.gguf",
+              "bytes": 784144960,
+              "quant": "Q8_0"
+            }
+          ],
+          "defaults": {
+            "steps": 28,
+            "cfg": 1.0
+          },
+          "needs": {
+            "vram_bytes": 6442450944,
+            "vram_bytes_resident": 7516192768,
+            "backends": [
+              "cuda12",
+              "vulkan",
+              "cpu"
+            ]
+          },
+          "stages": [
+            "plan",
+            "codes",
+            "diffuse",
+            "decode"
+          ],
+          "lyrics": {
+            "can_generate": true,
+            "requires_lyrics": false,
+            "instrumental_text": "[Instrumental]",
+            "writer_label": "ACESTEP'S"
+          },
+          "parameters": [
+            {
+              "kind": "integer",
+              "key": "inference_steps",
+              "label": "Steps",
+              "default": 28,
+              "minimum": 1,
+              "maximum": 200,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "guidance_scale",
+              "label": "Guidance",
+              "default": 1.0,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "lm_temperature",
+              "label": "Lyric temperature",
+              "default": 0.85,
+              "minimum": 0.05,
+              "maximum": 2,
+              "step": 0.05
+            },
+            {
+              "kind": "number",
+              "key": "lm_cfg_scale",
+              "label": "Lyric guidance",
+              "default": 2,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            }
+          ],
+          "capabilities": [
+            {
+              "kind": "cover",
+              "max_source_seconds": 600
+            },
+            {
+              "kind": "extend",
+              "max_total_seconds": 600
+            },
+            {
+              "kind": "timbre"
+            }
+          ],
+          "audio": {
+            "source_field": "src_audio_path",
+            "reference_field": "ref_audio_path",
+            "cover": {
+              "song": [
+                {
+                  "closeness": 0.0,
+                  "fields": {
+                    "task_type": "cover-nofsq",
+                    "audio_cover_strength": 0.8
+                  }
+                },
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "task_type": "cover-nofsq",
+                    "audio_cover_strength": 0.5
+                  }
+                },
+                {
+                  "closeness": 1.0,
+                  "fields": {
+                    "task_type": "cover-nofsq",
+                    "audio_cover_strength": 0.375
+                  }
+                }
+              ],
+              "tune": [
+                {
+                  "closeness": 0.0,
+                  "fields": {
+                    "task_type": "cover",
+                    "audio_cover_strength": 0.9
+                  }
+                },
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "task_type": "cover",
+                    "audio_cover_strength": 0.7
+                  }
+                },
+                {
+                  "closeness": 1.0,
+                  "fields": {
+                    "task_type": "cover",
+                    "audio_cover_strength": 0.5
+                  }
+                }
+              ]
+            },
+            "extend": {
+              "fields": {
+                "task_type": "repaint"
+              },
+              "start_field": "repainting_start",
+              "end_field": "repainting_end"
+            }
+          },
+          "acts": [
+            {
+              "id": "version",
+              "label": "A version",
+              "needs": "cover",
+              "sources": [
+                "song",
+                "upload"
+              ],
+              "inputs": [
+                {
+                  "kind": "follow",
+                  "stops": [
+                    0.0,
+                    0.5,
+                    1.0
+                  ]
+                },
+                {
+                  "kind": "voice"
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "same",
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": false,
+                  "from_source": true
+                }
+              ]
+            },
+            {
+              "id": "longer",
+              "label": "Longer",
+              "needs": "extend",
+              "sources": [
+                "song"
+              ],
+              "inputs": [
+                {
+                  "kind": "added_length",
+                  "step_seconds": 30,
+                  "at": [
+                    "end",
+                    "start"
+                  ]
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "hum",
+              "label": "A tune",
+              "needs": "cover",
+              "sources": [
+                "tune"
+              ],
+              "inputs": [
+                {
+                  "kind": "follow",
+                  "stops": [
+                    0.0,
+                    0.5,
+                    1.0
+                  ]
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "tile"
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "1.5-quality",
+          "components": [
+            {
+              "role": "lm",
+              "blob": "sha256:d39b8b5070fa617a0f57dcc26e710f8096a293c21721c5f714318bab7b40cfdb",
+              "url": "https://ckpts.cantorfm.com/acestep-1.5/acestep-5Hz-lm-4B-Q6_K.gguf",
+              "bytes": 3442713504,
+              "quant": "Q6_K"
+            },
+            {
+              "role": "dit",
+              "blob": "sha256:d43bad21c85c7a250815367b4c5f7fafdf6b8f7d21f9f27d8a3c47171cf79e7f",
+              "url": "https://ckpts.cantorfm.com/acestep-1.5/acestep-v15-xl-sftturbo50-Q6_K.gguf",
+              "bytes": 4098813024,
+              "quant": "Q6_K"
+            },
+            {
+              "role": "vae",
+              "blob": "sha256:0599862ac5d15cd308e1d2e368373aea6c02e25ebd1737ad4a4562a0901b0ef8",
+              "url": "https://ckpts.cantorfm.com/acestep-1.5/vae-BF16.gguf",
+              "bytes": 337420928,
+              "quant": "BF16"
+            },
+            {
+              "role": "embed",
+              "blob": "sha256:972f23255e46adfe744a0eb9a0039f3c63988f65753b0968d776e8b27168c321",
+              "url": "https://ckpts.cantorfm.com/shared/Qwen3-Embedding-0.6B-Q8_0.gguf",
+              "bytes": 784144960,
+              "quant": "Q8_0"
+            }
+          ],
+          "defaults": {
+            "steps": 28,
+            "cfg": 1.0
+          },
+          "needs": {
+            "vram_bytes": 8589934592,
+            "vram_bytes_resident": 10737418240,
+            "backends": [
+              "cuda12",
+              "vulkan",
+              "cpu"
+            ]
+          },
+          "stages": [
+            "plan",
+            "codes",
+            "diffuse",
+            "decode"
+          ],
+          "lyrics": {
+            "can_generate": true,
+            "requires_lyrics": false,
+            "instrumental_text": "[Instrumental]",
+            "writer_label": "ACESTEP'S"
+          },
+          "parameters": [
+            {
+              "kind": "integer",
+              "key": "inference_steps",
+              "label": "Steps",
+              "default": 28,
+              "minimum": 1,
+              "maximum": 200,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "guidance_scale",
+              "label": "Guidance",
+              "default": 1.0,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "lm_temperature",
+              "label": "Lyric temperature",
+              "default": 0.85,
+              "minimum": 0.05,
+              "maximum": 2,
+              "step": 0.05
+            },
+            {
+              "kind": "number",
+              "key": "lm_cfg_scale",
+              "label": "Lyric guidance",
+              "default": 2,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            }
+          ],
+          "capabilities": [
+            {
+              "kind": "cover",
+              "max_source_seconds": 600
+            },
+            {
+              "kind": "extend",
+              "max_total_seconds": 600
+            },
+            {
+              "kind": "timbre"
+            }
+          ],
+          "audio": {
+            "source_field": "src_audio_path",
+            "reference_field": "ref_audio_path",
+            "cover": {
+              "song": [
+                {
+                  "closeness": 0.0,
+                  "fields": {
+                    "task_type": "cover-nofsq",
+                    "audio_cover_strength": 0.8
+                  }
+                },
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "task_type": "cover-nofsq",
+                    "audio_cover_strength": 0.5
+                  }
+                },
+                {
+                  "closeness": 1.0,
+                  "fields": {
+                    "task_type": "cover-nofsq",
+                    "audio_cover_strength": 0.375
+                  }
+                }
+              ],
+              "tune": [
+                {
+                  "closeness": 0.0,
+                  "fields": {
+                    "task_type": "cover",
+                    "audio_cover_strength": 0.9
+                  }
+                },
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "task_type": "cover",
+                    "audio_cover_strength": 0.7
+                  }
+                },
+                {
+                  "closeness": 1.0,
+                  "fields": {
+                    "task_type": "cover",
+                    "audio_cover_strength": 0.5
+                  }
+                }
+              ]
+            },
+            "extend": {
+              "fields": {
+                "task_type": "repaint"
+              },
+              "start_field": "repainting_start",
+              "end_field": "repainting_end"
+            }
+          },
+          "acts": [
+            {
+              "id": "version",
+              "label": "A version",
+              "needs": "cover",
+              "sources": [
+                "song",
+                "upload"
+              ],
+              "inputs": [
+                {
+                  "kind": "follow",
+                  "stops": [
+                    0.0,
+                    0.5,
+                    1.0
+                  ]
+                },
+                {
+                  "kind": "voice"
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "same",
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": false,
+                  "from_source": true
+                }
+              ]
+            },
+            {
+              "id": "longer",
+              "label": "Longer",
+              "needs": "extend",
+              "sources": [
+                "song"
+              ],
+              "inputs": [
+                {
+                  "kind": "added_length",
+                  "step_seconds": 30,
+                  "at": [
+                    "end",
+                    "start"
+                  ]
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "hum",
+              "label": "A tune",
+              "needs": "cover",
+              "sources": [
+                "tune"
+              ],
+              "inputs": [
+                {
+                  "kind": "follow",
+                  "stops": [
+                    0.0,
+                    0.5,
+                    1.0
+                  ]
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "tile"
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "levo2",
+      "licence": "Tencent SongGeneration License — academic, research, and education use only; commercial and production use prohibited.",
+      "engine": "levo2",
+      "variants": [
+        {
+          "tag": "1.0-fast",
+          "components": [
+            {
+              "role": "lm",
+              "blob": "sha256:9412bb0ef5373fd0b9085fd24e4b5ffa0d341efece3829067563816d44d4aeca",
+              "url": "https://ckpts.cantorfm.com/levo2-1.0/LeVo2-v2-medium-Q4_K_M.gguf",
+              "bytes": 1916558688,
+              "quant": "Q4_K_M"
+            },
+            {
+              "role": "dit",
+              "blob": "sha256:a3579de6915c5ea060072b83af4e158e729834a8a13f62f1b370ef82e7317c00",
+              "url": "https://ckpts.cantorfm.com/levo2-1.0/LeVo2-v2-flow-Q6_K.gguf",
+              "bytes": 707404288,
+              "quant": "Q6_K"
+            },
+            {
+              "role": "vae",
+              "blob": "sha256:23e5b11558ae332fbe216d9a06775884469fcbf32236c26ab52defa18c5c8398",
+              "url": "https://ckpts.cantorfm.com/levo2-1.0/LeVo2-v2-vae-F16.gguf",
+              "bytes": 168805120,
+              "quant": "F16"
+            }
+          ],
+          "needs": {
+            "vram_bytes": 4294967296,
+            "backends": [
+              "cuda12",
+              "vulkan",
+              "cpu"
+            ]
+          },
+          "stages": [
+            "codes",
+            "diffuse",
+            "decode"
+          ],
+          "lyrics": {
+            "can_generate": false,
+            "requires_lyrics": false
+          },
+          "parameters": [
+            {
+              "kind": "integer",
+              "key": "inference_steps",
+              "label": "Flow steps",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 200,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "guidance_scale",
+              "label": "Flow guidance",
+              "default": 1.5,
+              "minimum": 0.1,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "cfg_scale",
+              "label": "Lyric conditioning",
+              "default": 1.5,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "temperature",
+              "label": "Temperature",
+              "default": 0.9,
+              "minimum": 0.1,
+              "maximum": 2,
+              "step": 0.1
+            },
+            {
+              "kind": "integer",
+              "key": "top_k_mixed",
+              "label": "Mixed top K",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 512,
+              "step": 1
+            },
+            {
+              "kind": "integer",
+              "key": "top_k_detail",
+              "label": "Detail top K",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 128,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tag": "1.0-balanced",
+          "components": [
+            {
+              "role": "lm",
+              "blob": "sha256:5f46280c137a5ee425bd86d852165a1b6065684e9e401efc4b58889155a8a5c6",
+              "url": "https://ckpts.cantorfm.com/levo2-1.0/LeVo2-v2-large-Q6_K.gguf",
+              "bytes": 4102556992,
+              "quant": "Q6_K"
+            },
+            {
+              "role": "dit",
+              "blob": "sha256:a3579de6915c5ea060072b83af4e158e729834a8a13f62f1b370ef82e7317c00",
+              "url": "https://ckpts.cantorfm.com/levo2-1.0/LeVo2-v2-flow-Q6_K.gguf",
+              "bytes": 707404288,
+              "quant": "Q6_K"
+            },
+            {
+              "role": "vae",
+              "blob": "sha256:23e5b11558ae332fbe216d9a06775884469fcbf32236c26ab52defa18c5c8398",
+              "url": "https://ckpts.cantorfm.com/levo2-1.0/LeVo2-v2-vae-F16.gguf",
+              "bytes": 168805120,
+              "quant": "F16"
+            }
+          ],
+          "needs": {
+            "vram_bytes": 8589934592,
+            "backends": [
+              "cuda12",
+              "vulkan",
+              "cpu"
+            ]
+          },
+          "stages": [
+            "codes",
+            "diffuse",
+            "decode"
+          ],
+          "lyrics": {
+            "can_generate": false,
+            "requires_lyrics": false
+          },
+          "parameters": [
+            {
+              "kind": "integer",
+              "key": "inference_steps",
+              "label": "Flow steps",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 200,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "guidance_scale",
+              "label": "Flow guidance",
+              "default": 1.5,
+              "minimum": 0.1,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "cfg_scale",
+              "label": "Lyric conditioning",
+              "default": 1.5,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "temperature",
+              "label": "Temperature",
+              "default": 0.9,
+              "minimum": 0.1,
+              "maximum": 2,
+              "step": 0.1
+            },
+            {
+              "kind": "integer",
+              "key": "top_k_mixed",
+              "label": "Mixed top K",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 512,
+              "step": 1
+            },
+            {
+              "kind": "integer",
+              "key": "top_k_detail",
+              "label": "Detail top K",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 128,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tag": "1.0-quality",
+          "components": [
+            {
+              "role": "lm",
+              "blob": "sha256:368cba66fabbdca3d208d4c15a9c9c2059ea5d8ca2a822ee3a3f1d9f854134d5",
+              "url": "https://ckpts.cantorfm.com/levo2-1.0/LeVo2-v2-large-F16.gguf",
+              "bytes": 9986305440,
+              "quant": "F16"
+            },
+            {
+              "role": "dit",
+              "blob": "sha256:a3579de6915c5ea060072b83af4e158e729834a8a13f62f1b370ef82e7317c00",
+              "url": "https://ckpts.cantorfm.com/levo2-1.0/LeVo2-v2-flow-Q6_K.gguf",
+              "bytes": 707404288,
+              "quant": "Q6_K"
+            },
+            {
+              "role": "vae",
+              "blob": "sha256:23e5b11558ae332fbe216d9a06775884469fcbf32236c26ab52defa18c5c8398",
+              "url": "https://ckpts.cantorfm.com/levo2-1.0/LeVo2-v2-vae-F16.gguf",
+              "bytes": 168805120,
+              "quant": "F16"
+            }
+          ],
+          "needs": {
+            "vram_bytes": 21474836480,
+            "backends": [
+              "cuda12",
+              "vulkan",
+              "cpu"
+            ]
+          },
+          "stages": [
+            "codes",
+            "diffuse",
+            "decode"
+          ],
+          "lyrics": {
+            "can_generate": false,
+            "requires_lyrics": false
+          },
+          "parameters": [
+            {
+              "kind": "integer",
+              "key": "inference_steps",
+              "label": "Flow steps",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 200,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "guidance_scale",
+              "label": "Flow guidance",
+              "default": 1.5,
+              "minimum": 0.1,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "cfg_scale",
+              "label": "Lyric conditioning",
+              "default": 1.5,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "temperature",
+              "label": "Temperature",
+              "default": 0.9,
+              "minimum": 0.1,
+              "maximum": 2,
+              "step": 0.1
+            },
+            {
+              "kind": "integer",
+              "key": "top_k_mixed",
+              "label": "Mixed top K",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 512,
+              "step": 1
+            },
+            {
+              "kind": "integer",
+              "key": "top_k_detail",
+              "label": "Detail top K",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 128,
+              "step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "minimax-music3",
+      "licence": "MiniMax Music 3 Community License",
+      "engine": "minimax-music3",
+      "variants": [
+        {
+          "tag": "1.0-fast",
+          "components": [
+            {
+              "role": "lm",
+              "blob": "sha256:5f67c61c1c130d2d8f0c8f30098eb1c9396c8d46ac9bbce2e212fc712340925b",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/lm-Q4_K_M.gguf",
+              "bytes": 5886073120,
+              "quant": "Q4_K_M"
+            },
+            {
+              "role": "rvq",
+              "blob": "sha256:f11c2408e4c7e6a606e126ffbd43b29db78dece6b9f3b5428436fcd9624d6477",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/rvq-Q4_K_M.gguf",
+              "bytes": 422072896,
+              "quant": "Q4_K_M"
+            },
+            {
+              "role": "condition",
+              "blob": "sha256:a1a89b8e9ec9ac3311fecfd8fe59d5fc4cf0b7776e09cc53e90423a1014fbd6d",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/condition-F32.gguf",
+              "bytes": 100679296,
+              "quant": "F32"
+            },
+            {
+              "role": "dit",
+              "blob": "sha256:8cbaeb770f66804178695846f096b1b21a982f4425d368ca2c2c6bba6455729d",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/dit-Q4_K_M.gguf",
+              "bytes": 1600478688,
+              "quant": "Q4_K_M"
+            },
+            {
+              "role": "vae",
+              "blob": "sha256:68bdb356f42168708063567c21ec0764e8fd78b8726d863ea70a11b855d359cd",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/vae-F16.gguf",
+              "bytes": 108498016,
+              "quant": "F16"
+            }
+          ],
+          "needs": {
+            "vram_bytes": 17179869184,
+            "backends": [
+              "cuda12",
+              "vulkan",
+              "metal",
+              "cpu"
+            ]
+          },
+          "stages": [
+            "codes",
+            "diffuse",
+            "decode"
+          ],
+          "lyrics": {
+            "can_generate": false,
+            "requires_lyrics": true
+          },
+          "parameters": [
+            {
+              "kind": "integer",
+              "key": "inference_steps",
+              "label": "Flow steps",
+              "default": 30,
+              "minimum": 1,
+              "maximum": 200,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "guidance_scale",
+              "label": "Flow guidance",
+              "default": 1.7,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "cfg_scale",
+              "label": "AR guidance",
+              "default": 1.5,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "integer",
+              "key": "top_k",
+              "label": "Top K",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 16384,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tag": "1.0-balanced",
+          "components": [
+            {
+              "role": "lm",
+              "blob": "sha256:96a8228332c7d8897ee560d524a596ba9ff30346c9821db47b0b974d675170bb",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/lm-Q6_K.gguf",
+              "bytes": 7053924608,
+              "quant": "Q6_K"
+            },
+            {
+              "role": "rvq",
+              "blob": "sha256:c88519ff7473f08fa4c03ed087db49d011531b44a2ca2e9aa23c9ec5e8049a03",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/rvq-Q6_K.gguf",
+              "bytes": 530207296,
+              "quant": "Q6_K"
+            },
+            {
+              "role": "condition",
+              "blob": "sha256:a1a89b8e9ec9ac3311fecfd8fe59d5fc4cf0b7776e09cc53e90423a1014fbd6d",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/condition-F32.gguf",
+              "bytes": 100679296,
+              "quant": "F32"
+            },
+            {
+              "role": "dit",
+              "blob": "sha256:d875ec9ce0d6ab0bbef0f97da8dbe66e7f2ce627190c10cf927eb0ad7477ae65",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/dit-Q6_K.gguf",
+              "bytes": 2029975008,
+              "quant": "Q6_K"
+            },
+            {
+              "role": "vae",
+              "blob": "sha256:68bdb356f42168708063567c21ec0764e8fd78b8726d863ea70a11b855d359cd",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/vae-F16.gguf",
+              "bytes": 108498016,
+              "quant": "F16"
+            }
+          ],
+          "needs": {
+            "vram_bytes": 21474836480,
+            "backends": [
+              "cuda12",
+              "vulkan",
+              "metal",
+              "cpu"
+            ]
+          },
+          "stages": [
+            "codes",
+            "diffuse",
+            "decode"
+          ],
+          "lyrics": {
+            "can_generate": false,
+            "requires_lyrics": true
+          },
+          "parameters": [
+            {
+              "kind": "integer",
+              "key": "inference_steps",
+              "label": "Flow steps",
+              "default": 30,
+              "minimum": 1,
+              "maximum": 200,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "guidance_scale",
+              "label": "Flow guidance",
+              "default": 1.7,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "cfg_scale",
+              "label": "AR guidance",
+              "default": 1.5,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "integer",
+              "key": "top_k",
+              "label": "Top K",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 16384,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "tag": "1.0-quality",
+          "components": [
+            {
+              "role": "lm",
+              "blob": "sha256:17e8f57e5712ae47f3b6882fe9756b00fb648d6d8376029fbf1ab02daff5dbe8",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/lm-BF16.gguf",
+              "bytes": 17180559616,
+              "quant": "BF16"
+            },
+            {
+              "role": "rvq",
+              "blob": "sha256:10f34b7e4c3e6e49866ae39ca70bb72ec579654d80d43d3c58f72680035b3dbd",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/rvq-BF16.gguf",
+              "bytes": 1292063296,
+              "quant": "BF16"
+            },
+            {
+              "role": "condition",
+              "blob": "sha256:a1a89b8e9ec9ac3311fecfd8fe59d5fc4cf0b7776e09cc53e90423a1014fbd6d",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/condition-F32.gguf",
+              "bytes": 100679296,
+              "quant": "F32"
+            },
+            {
+              "role": "dit",
+              "blob": "sha256:f417afed1906598322e72aaf8353c0aa17a90a43d51abc135500e5184fb6fbe1",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/dit-F32.gguf",
+              "bytes": 9727688128,
+              "quant": "F32"
+            },
+            {
+              "role": "vae",
+              "blob": "sha256:4ec9da855b543e394c8abf20ba43c6a84d5b3d1f20cc9a22467195221cf68df9",
+              "url": "https://ckpts.cantorfm.com/minimax-music3-1.0/vae-F32.gguf",
+              "bytes": 216706336,
+              "quant": "F32"
+            }
+          ],
+          "needs": {
+            "vram_bytes": 51539607552,
+            "backends": [
+              "cuda12",
+              "vulkan",
+              "metal",
+              "cpu"
+            ]
+          },
+          "stages": [
+            "codes",
+            "diffuse",
+            "decode"
+          ],
+          "lyrics": {
+            "can_generate": false,
+            "requires_lyrics": true
+          },
+          "parameters": [
+            {
+              "kind": "integer",
+              "key": "inference_steps",
+              "label": "Flow steps",
+              "default": 30,
+              "minimum": 1,
+              "maximum": 200,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "guidance_scale",
+              "label": "Flow guidance",
+              "default": 1.7,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "number",
+              "key": "cfg_scale",
+              "label": "AR guidance",
+              "default": 1.5,
+              "minimum": 0,
+              "maximum": 10,
+              "step": 0.1
+            },
+            {
+              "kind": "integer",
+              "key": "top_k",
+              "label": "Top K",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 16384,
+              "step": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "yue2",
+      "engine": "yue2",
+      "licence": "CC-BY-NC-4.0",
+      "variants": [
+        {
+          "tag": "3b-quality",
+          "components": [
+            {
+              "role": "lm",
+              "blob": "sha256:668ca9ffa4622449916aae5068b5737363e7ec186a824cd3d7a1a8a95269f166",
+              "url": "https://ckpts.cantorfm.com/yue2-1.0/YuE2-3B-BF16.gguf",
+              "bytes": 7166072352,
+              "quant": "BF16"
+            },
+            {
+              "role": "vae",
+              "blob": "sha256:93e49dfb1970e89ad64cacb17cf13b5d05f6bb30ef7ed3adae3050bcb728638a",
+              "url": "https://ckpts.cantorfm.com/yue2-1.0/YuE2-Vae-F32.gguf",
+              "bytes": 530497344,
+              "quant": "F32"
+            },
+            {
+              "role": "mert",
+              "blob": "sha256:35a6032ec7e8123c02becdefc7bfe10a3adb33faa8a1951dc0af864b4494b8ef",
+              "url": "https://huggingface.co/Serveurperso/YuE2-GGUF/resolve/e630f2b8f6aedf8254c3186438633c1b5eeaf80a/MERT-v2-FullSong-Q8_0.gguf",
+              "bytes": 902283712,
+              "quant": "Q8_0"
+            },
+            {
+              "role": "transcriber",
+              "blob": "sha256:95d8fa8761753b4833782a52b68d5c0afa3bd3cfbc03d3dcbbf8ded0c13f611e",
+              "url": "https://huggingface.co/Serveurperso/YuE2-GGUF/resolve/e630f2b8f6aedf8254c3186438633c1b5eeaf80a/SheetSage2-Q8_0.gguf",
+              "bytes": 105629856,
+              "quant": "Q8_0"
+            },
+            {
+              "role": "audio_tokenizer",
+              "blob": "sha256:ab860529c61bcef0350d5e43d4291835b380e76246c48be4f26fa8839fe31ce5",
+              "url": "https://huggingface.co/Serveurperso/YuE2-GGUF/resolve/e630f2b8f6aedf8254c3186438633c1b5eeaf80a/yue2-mothersuperior-realaudio-tokenizer-v4-Q8_0.gguf",
+              "bytes": 46527328,
+              "quant": "Q8_0"
+            }
+          ],
+          "defaults": {
+            "steps": 32,
+            "cfg": 1.0
+          },
+          "needs": {
+            "vram_bytes": 17179869184,
+            "backends": [
+              "cuda12",
+              "metal",
+              "vulkan",
+              "cpu"
+            ]
+          },
+          "stages": [
+            "codes",
+            "diffuse",
+            "decode"
+          ],
+          "lyrics": {
+            "can_generate": false,
+            "requires_lyrics": false,
+            "instrumental_text": ""
+          },
+          "parameters": [
+            {
+              "kind": "integer",
+              "key": "inference_steps",
+              "label": "Steps",
+              "default": 32,
+              "minimum": 1,
+              "maximum": 200,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "guidance_scale",
+              "label": "Guidance",
+              "default": 1.0,
+              "minimum": 0,
+              "maximum": 20,
+              "step": 0.1
+            },
+            {
+              "kind": "choice",
+              "key": "cot",
+              "label": "Score mode",
+              "default": "full",
+              "choices": [
+                "full",
+                "melody",
+                "off"
+              ]
+            }
+          ],
+          "capabilities": [
+            {
+              "kind": "cover",
+              "stages": [
+                "encode",
+                "codes",
+                "diffuse",
+                "decode"
+              ],
+              "max_source_seconds": 360
+            },
+            {
+              "kind": "extend",
+              "stages": [
+                "encode",
+                "codes",
+                "diffuse",
+                "decode"
+              ],
+              "max_total_seconds": 360
+            }
+          ],
+          "acts": [
+            {
+              "id": "version",
+              "label": "A version",
+              "needs": "cover",
+              "sources": [
+                "song",
+                "upload"
+              ],
+              "inputs": [
+                {
+                  "kind": "words",
+                  "offers": [
+                    "same",
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": false,
+                  "from_source": true,
+                  "default": "Full-band arrangement following the supplied score."
+                }
+              ]
+            },
+            {
+              "id": "hum",
+              "label": "A tune",
+              "needs": "cover",
+              "sources": [
+                "tune"
+              ],
+              "inputs": [
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "longer",
+              "label": "Longer",
+              "needs": "extend",
+              "sources": [
+                "song"
+              ],
+              "inputs": [
+                {
+                  "kind": "added_length",
+                  "step_seconds": 30,
+                  "at": [
+                    "end"
+                  ]
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "audio": {
+            "source_field": "src_audio_path",
+            "cover": {
+              "song": [
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "cot": "full"
+                  }
+                }
+              ],
+              "tune": [
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "source_mode": "hum",
+                    "cot": "melody"
+                  }
+                }
+              ]
+            },
+            "extend": {
+              "fields": {
+                "source_mode": "extend",
+                "cot": "off"
+              },
+              "start_field": "extend_start",
+              "end_field": "extend_end",
+              "append_tail": true
+            }
+          }
+        },
+        {
+          "tag": "3b-balanced",
+          "components": [
+            {
+              "role": "lm",
+              "blob": "sha256:41121ce97786d7795a325bcf123ca196956c03bb252c9e75384cfc1f2fc19e6b",
+              "url": "https://ckpts.cantorfm.com/yue2-1.0/YuE2-3B-Q8_0.gguf",
+              "bytes": 3810232064,
+              "quant": "Q8_0"
+            },
+            {
+              "role": "vae",
+              "blob": "sha256:93e49dfb1970e89ad64cacb17cf13b5d05f6bb30ef7ed3adae3050bcb728638a",
+              "url": "https://ckpts.cantorfm.com/yue2-1.0/YuE2-Vae-F32.gguf",
+              "bytes": 530497344,
+              "quant": "F32"
+            },
+            {
+              "role": "mert",
+              "blob": "sha256:35a6032ec7e8123c02becdefc7bfe10a3adb33faa8a1951dc0af864b4494b8ef",
+              "url": "https://huggingface.co/Serveurperso/YuE2-GGUF/resolve/e630f2b8f6aedf8254c3186438633c1b5eeaf80a/MERT-v2-FullSong-Q8_0.gguf",
+              "bytes": 902283712,
+              "quant": "Q8_0"
+            },
+            {
+              "role": "transcriber",
+              "blob": "sha256:95d8fa8761753b4833782a52b68d5c0afa3bd3cfbc03d3dcbbf8ded0c13f611e",
+              "url": "https://huggingface.co/Serveurperso/YuE2-GGUF/resolve/e630f2b8f6aedf8254c3186438633c1b5eeaf80a/SheetSage2-Q8_0.gguf",
+              "bytes": 105629856,
+              "quant": "Q8_0"
+            },
+            {
+              "role": "audio_tokenizer",
+              "blob": "sha256:ab860529c61bcef0350d5e43d4291835b380e76246c48be4f26fa8839fe31ce5",
+              "url": "https://huggingface.co/Serveurperso/YuE2-GGUF/resolve/e630f2b8f6aedf8254c3186438633c1b5eeaf80a/yue2-mothersuperior-realaudio-tokenizer-v4-Q8_0.gguf",
+              "bytes": 46527328,
+              "quant": "Q8_0"
+            }
+          ],
+          "defaults": {
+            "steps": 32,
+            "cfg": 1.0
+          },
+          "needs": {
+            "vram_bytes": 12884901888,
+            "backends": [
+              "cuda12",
+              "metal",
+              "vulkan",
+              "cpu"
+            ]
+          },
+          "stages": [
+            "codes",
+            "diffuse",
+            "decode"
+          ],
+          "lyrics": {
+            "can_generate": false,
+            "requires_lyrics": false,
+            "instrumental_text": ""
+          },
+          "parameters": [
+            {
+              "kind": "integer",
+              "key": "inference_steps",
+              "label": "Steps",
+              "default": 32,
+              "minimum": 1,
+              "maximum": 200,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "guidance_scale",
+              "label": "Guidance",
+              "default": 1.0,
+              "minimum": 0,
+              "maximum": 20,
+              "step": 0.1
+            },
+            {
+              "kind": "choice",
+              "key": "cot",
+              "label": "Score mode",
+              "default": "full",
+              "choices": [
+                "full",
+                "melody",
+                "off"
+              ]
+            }
+          ],
+          "capabilities": [
+            {
+              "kind": "cover",
+              "stages": [
+                "encode",
+                "codes",
+                "diffuse",
+                "decode"
+              ],
+              "max_source_seconds": 360
+            },
+            {
+              "kind": "extend",
+              "stages": [
+                "encode",
+                "codes",
+                "diffuse",
+                "decode"
+              ],
+              "max_total_seconds": 360
+            }
+          ],
+          "acts": [
+            {
+              "id": "version",
+              "label": "A version",
+              "needs": "cover",
+              "sources": [
+                "song",
+                "upload"
+              ],
+              "inputs": [
+                {
+                  "kind": "words",
+                  "offers": [
+                    "same",
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": false,
+                  "from_source": true,
+                  "default": "Full-band arrangement following the supplied score."
+                }
+              ]
+            },
+            {
+              "id": "hum",
+              "label": "A tune",
+              "needs": "cover",
+              "sources": [
+                "tune"
+              ],
+              "inputs": [
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "longer",
+              "label": "Longer",
+              "needs": "extend",
+              "sources": [
+                "song"
+              ],
+              "inputs": [
+                {
+                  "kind": "added_length",
+                  "step_seconds": 30,
+                  "at": [
+                    "end"
+                  ]
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "audio": {
+            "source_field": "src_audio_path",
+            "cover": {
+              "song": [
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "cot": "full"
+                  }
+                }
+              ],
+              "tune": [
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "source_mode": "hum",
+                    "cot": "melody"
+                  }
+                }
+              ]
+            },
+            "extend": {
+              "fields": {
+                "source_mode": "extend",
+                "cot": "off"
+              },
+              "start_field": "extend_start",
+              "end_field": "extend_end",
+              "append_tail": true
+            }
+          }
+        },
+        {
+          "tag": "3b-fast",
+          "components": [
+            {
+              "role": "lm",
+              "blob": "sha256:cd3efd250b734a229172800f08f33a893ad1f66b521666e176cdae4a0729b281",
+              "url": "https://ckpts.cantorfm.com/yue2-1.0/YuE2-3B-Q5_K_M.gguf",
+              "bytes": 2622936832,
+              "quant": "Q5_K_M"
+            },
+            {
+              "role": "vae",
+              "blob": "sha256:93e49dfb1970e89ad64cacb17cf13b5d05f6bb30ef7ed3adae3050bcb728638a",
+              "url": "https://ckpts.cantorfm.com/yue2-1.0/YuE2-Vae-F32.gguf",
+              "bytes": 530497344,
+              "quant": "F32"
+            },
+            {
+              "role": "mert",
+              "blob": "sha256:35a6032ec7e8123c02becdefc7bfe10a3adb33faa8a1951dc0af864b4494b8ef",
+              "url": "https://huggingface.co/Serveurperso/YuE2-GGUF/resolve/e630f2b8f6aedf8254c3186438633c1b5eeaf80a/MERT-v2-FullSong-Q8_0.gguf",
+              "bytes": 902283712,
+              "quant": "Q8_0"
+            },
+            {
+              "role": "transcriber",
+              "blob": "sha256:95d8fa8761753b4833782a52b68d5c0afa3bd3cfbc03d3dcbbf8ded0c13f611e",
+              "url": "https://huggingface.co/Serveurperso/YuE2-GGUF/resolve/e630f2b8f6aedf8254c3186438633c1b5eeaf80a/SheetSage2-Q8_0.gguf",
+              "bytes": 105629856,
+              "quant": "Q8_0"
+            },
+            {
+              "role": "audio_tokenizer",
+              "blob": "sha256:ab860529c61bcef0350d5e43d4291835b380e76246c48be4f26fa8839fe31ce5",
+              "url": "https://huggingface.co/Serveurperso/YuE2-GGUF/resolve/e630f2b8f6aedf8254c3186438633c1b5eeaf80a/yue2-mothersuperior-realaudio-tokenizer-v4-Q8_0.gguf",
+              "bytes": 46527328,
+              "quant": "Q8_0"
+            }
+          ],
+          "defaults": {
+            "steps": 16,
+            "cfg": 1.0
+          },
+          "needs": {
+            "vram_bytes": 10737418240,
+            "backends": [
+              "cuda12",
+              "metal",
+              "vulkan",
+              "cpu"
+            ]
+          },
+          "stages": [
+            "codes",
+            "diffuse",
+            "decode"
+          ],
+          "lyrics": {
+            "can_generate": false,
+            "requires_lyrics": false,
+            "instrumental_text": ""
+          },
+          "parameters": [
+            {
+              "kind": "integer",
+              "key": "inference_steps",
+              "label": "Steps",
+              "default": 16,
+              "minimum": 1,
+              "maximum": 200,
+              "step": 1
+            },
+            {
+              "kind": "number",
+              "key": "guidance_scale",
+              "label": "Guidance",
+              "default": 1.0,
+              "minimum": 0,
+              "maximum": 20,
+              "step": 0.1
+            },
+            {
+              "kind": "choice",
+              "key": "cot",
+              "label": "Score mode",
+              "default": "full",
+              "choices": [
+                "full",
+                "melody",
+                "off"
+              ]
+            }
+          ],
+          "capabilities": [
+            {
+              "kind": "cover",
+              "stages": [
+                "encode",
+                "codes",
+                "diffuse",
+                "decode"
+              ],
+              "max_source_seconds": 360
+            },
+            {
+              "kind": "extend",
+              "stages": [
+                "encode",
+                "codes",
+                "diffuse",
+                "decode"
+              ],
+              "max_total_seconds": 360
+            }
+          ],
+          "acts": [
+            {
+              "id": "version",
+              "label": "A version",
+              "needs": "cover",
+              "sources": [
+                "song",
+                "upload"
+              ],
+              "inputs": [
+                {
+                  "kind": "words",
+                  "offers": [
+                    "same",
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": false,
+                  "from_source": true,
+                  "default": "Full-band arrangement following the supplied score."
+                }
+              ]
+            },
+            {
+              "id": "hum",
+              "label": "A tune",
+              "needs": "cover",
+              "sources": [
+                "tune"
+              ],
+              "inputs": [
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
+            },
+            {
+              "id": "longer",
+              "label": "Longer",
+              "needs": "extend",
+              "sources": [
+                "song"
+              ],
+              "inputs": [
+                {
+                  "kind": "added_length",
+                  "step_seconds": 30,
+                  "at": [
+                    "end"
+                  ]
+                },
+                {
+                  "kind": "words",
+                  "offers": [
+                    "none",
+                    "mine"
+                  ]
+                },
+                {
+                  "kind": "prompt",
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "audio": {
+            "source_field": "src_audio_path",
+            "cover": {
+              "song": [
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "cot": "full"
+                  }
+                }
+              ],
+              "tune": [
+                {
+                  "closeness": 0.5,
+                  "fields": {
+                    "source_mode": "hum",
+                    "cot": "melody"
+                  }
+                }
+              ]
+            },
+            "extend": {
+              "fields": {
+                "source_mode": "extend",
+                "cot": "off"
+              },
+              "start_field": "extend_start",
+              "end_field": "extend_end",
+              "append_tail": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -74,7 +74,8 @@ them rather than copying them, so each still has one home:
 | Path | The file |
 | --- | --- |
 | `/install.sh` | `node/install.sh` |
-| `/catalog/v1.json` | `relay/public/catalog/v1.json` |
+| `/catalog/v1.json` | `relay/public/catalog/v1.json` for nodes with the two-component YuE2 install |
+| `/catalog/v2.json` | `relay/public/catalog/v2.json` for nodes with YuE2 audio acts |
 | `/backends/v1.json` | `relay/public/backends/v1.json` |
 | `/app/latest.json` | the `APP` record in `src/site.ts`: the newest app, which installed apps read to offer an update (written by `cantor/scripts/release-apk.mjs`) |
 

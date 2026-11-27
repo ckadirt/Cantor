@@ -2,6 +2,7 @@
 // the one installer the repository actually uses, so this check exists to make
 // sure nobody replaces it with a copy that can then drift.
 import {readFile, realpath, lstat} from 'node:fs/promises';
+import {deepStrictEqual, equal} from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {dirname, join, relative} from 'node:path';
 
@@ -28,8 +29,16 @@ if (!script.startsWith('#!/bin/sh')) {
 
 // The catalog is what every node reads to find models; a malformed one takes
 // `cantor pull` down for everybody at once.
-const catalogPath = join(here, '..', 'public', 'catalog', 'v1.json');
-const catalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+const catalogDir = join(here, '..', 'public', 'catalog');
+const catalog = JSON.parse(await readFile(join(catalogDir, 'v2.json'), 'utf8'));
+const legacy = JSON.parse(await readFile(join(catalogDir, 'v1.json'), 'utf8'));
+equal(legacy.schema, catalog.schema);
+deepStrictEqual(legacy.models.filter(m => m.name !== 'yue2'), catalog.models.filter(m => m.name !== 'yue2'));
+for (const variant of legacy.models.find(m => m.name === 'yue2').variants) {
+  deepStrictEqual(variant.components.map(c => c.role), ['lm', 'vae']);
+  deepStrictEqual(variant.capabilities, []);
+  deepStrictEqual(variant.acts, []);
+}
 if (catalog.schema !== 1) {
   throw new Error(`catalog schema must be 1, found ${catalog.schema}`);
 }

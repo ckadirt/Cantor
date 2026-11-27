@@ -80,6 +80,7 @@ jobs:
           }
           check install.sh node/install.sh
           check catalog/v1.json relay/public/catalog/v1.json
+          check catalog/v2.json relay/public/catalog/v2.json
           check backends/v1.json relay/public/backends/v1.json
           check app/latest.json docs/dist/app/latest.json
 
