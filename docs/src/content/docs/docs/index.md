@@ -28,4 +28,5 @@ that two devices are talking, when, and how much.
 ## Where to go next
 
 - [Quick start](/docs/start/): install a node, pull a model, pair your phone.
-- [`cantor pull`](/docs/node/pull/): how models arrive on your node.
+- [`cantor pull`](/docs/node/pull/) explains how models arrive on your node.
+- [YuE2](/docs/node/yue2/) shows how to make a cover, build a song from a tune, or extend a song.

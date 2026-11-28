@@ -58,7 +58,7 @@ export default defineConfig({
             },
             {
               label: 'Models',
-              items: ['pull', 'list', 'rm', 'backends'].map((c) => `docs/node/${c}`),
+              items: ['pull', 'list', 'rm', 'backends', 'yue2'].map((c) => `docs/node/${c}`),
             },
             {
               label: 'Phones',

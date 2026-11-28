@@ -112,6 +112,14 @@ one of its components has landed.
 Installed variants become `NodeInfo.models`, pushed to connected apps as they
 change.
 
+### YuE2
+
+With node 0.2.13 or later, `cantor pull yue2:3b-balanced` installs the
+generation model, VAE, MERT-v2-FullSong, SheetSage2, and the real-audio
+tokenizer from R2. The three audio checkpoints share content hashes across
+all YuE2 variants. Existing installs reuse their generation weights when
+you pull again. [YuE2 user guide](https://cantorfm.com/docs/node/yue2/)
+
 ## Backends and generating
 
 A backend is the inference engine as a set of shared libraries, downloaded and
@@ -254,14 +262,11 @@ Linux user services use lingering when available. macOS installs a
 restart after failure; an SSH session without a GUI domain uses detached mode.
 Stopping an agent unloads it for this session; its plist remains for next login.
 
-The macOS release matrix targets macOS 14+ on Apple Silicon and macOS 15+ on Intel. Native ACE-Step CPU
-builds are packaged for both; Apple Silicon additionally gets a Metal build.
-The Darwin node reads `backends-macos-v1.json` from the matching release channel,
-with OS-tagged artifacts. Older Linux catalog entries default to Linux and
-retain their cache identities. Other engine families remain unavailable on Mac
-until their native artifacts are published. macOS engine packaging load-tests
-relocated dylibs and checks ABI/compute-device discovery, but does not substitute
-for a full generation test with model weights on physical hardware.
+The macOS release matrix targets macOS 14+ on Apple Silicon and macOS 15+
+on Intel. ACE-Step and YuE2 have CPU builds for both, and Metal builds for
+Apple Silicon. Since 0.2.13, the macOS node reads the same OS-tagged backend
+manifest as Linux. The macOS CI packages pass relocated-library and ABI
+checks.
 
 For a local development install:
 

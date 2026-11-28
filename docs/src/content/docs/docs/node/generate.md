@@ -17,7 +17,7 @@ The caption is the song you are asking for. Everything else is optional.
 | `--model model:tag` | Which installed model; the first one installed otherwise |
 | `-o`, `--output PATH` | Also copy the finished song here, as WAV |
 | `--lyrics TEXT` | The words to sing |
-| `--duration SECONDS` | How long, up to ten minutes |
+| `--duration SECONDS` | Requested length in seconds, within the model's limit |
 | `--seed N` | The same seed and caption make the same song again |
 | `--steps N`, `--cfg N` | The model's own sampling controls; leave them for the model's defaults |
 | `--detach` | Queue it and return at once |
@@ -46,21 +46,22 @@ completed /home/you/.local/share/cantor/…/master.wav (exported to /home/you/bl
 
 ## From a sound
 
-Three ways to start from a sound instead of from nothing. Each needs a model
-that can do it; [`cantor list --can`](/docs/node/list/) shows which.
+Three ways to start from a sound instead of from nothing.
+[`cantor list --can`](/docs/node/list/) shows which installed models offer each
+capability. See the [YuE2 examples](/docs/node/yue2/#from-the-terminal) to
+try a cover, tune, or song ending.
 
-**A version of a song.** `--version-of SONG` re-makes a song in the style you
-describe, keeping its tune and form. `--closeness 0..1` is how far it may go: 0
-stays close, 1 is free. `--keep-voice` keeps the source's voice (needs
-`timbre`).
+**A version of a song.** `--version-of SONG` uses a song as the source for the
+style you describe. Models with a Follow control accept `--closeness 0..1`.
+A model with timbre support also accepts `--keep-voice`.
 
-**A longer song.** `--longer SONG --add SECONDS` adds that much, at the end, or
-at the start with `--at start`.
+**A longer song.** `--longer SONG --add SECONDS` adds that much at the end.
+Models with start extension also accept `--at start`.
 
-**A file of your own.** `--source FILE` starts from any recording on this
-computer, with `--closeness` as above. Add `--tune` when the file is a melody
-you hummed, whistled or played rather than a finished song, and
-`--tile SECONDS` to repeat a short tune into a whole song first.
+**A file of your own.** `--source FILE` starts from a recording on this
+computer. Add `--tune` for a melody you hummed, whistled, or played.
+Where the model offers tune repetition, `--tile SECONDS` repeats the
+source to that length before generation.
 
 `SONG` is a song's id: the job id that `--detach` printed, which is also the id
 of the song it made.
