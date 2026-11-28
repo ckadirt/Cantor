@@ -8,7 +8,6 @@ use std::sync::LazyLock;
 static EMPTY_EXTENSIONS: LazyLock<BTreeMap<String, cantor_proto::ParameterValue>> =
     LazyLock::new(BTreeMap::new);
 
-use anyhow::Result;
 use cantor_proto::ErrorCode;
 
 use super::WorkerFailure;
@@ -16,7 +15,7 @@ use crate::accel;
 use crate::audio::{acts, prepare};
 use crate::backends::{BackendManifest, EngineStore, machine_arch};
 use crate::engine::{LoadOptions, Stage};
-use crate::generate::{Request, components_for, engine_fields};
+use crate::generate::{Request, components_for, engine_fields, generation_components};
 use crate::library::WorkItem;
 use crate::runtime::SharedState;
 use crate::store::Store;
@@ -81,19 +80,19 @@ pub(crate) async fn resolve(
             "The installed model provenance no longer matches this job.",
         ));
     }
-    let installed_digests = variant
-        .components
-        .iter()
-        .map(|component| component.digest().map(str::to_owned))
-        .collect::<Result<Vec<_>>>()
-        .map_err(WorkerFailure::from_internal)?;
-    if installed_digests != work.component_digests {
-        return Err(WorkerFailure::permanent(
+    let selected = generation_components(
+        &variant,
+        &work.component_digests,
+        work.generation.audio.is_some(),
+    )
+    .map_err(WorkerFailure::from_internal)?
+    .ok_or_else(|| {
+        WorkerFailure::permanent(
             ErrorCode::ModelUnavailable,
             "The exact accepted model components are no longer installed.",
-        ));
-    }
-    let components = components_for(&variant, &store.blob_dir()).map_err(|error| {
+        )
+    })?;
+    let components = components_for(&variant, selected, &store.blob_dir()).map_err(|error| {
         WorkerFailure::with_source(
             ErrorCode::ModelUnavailable,
             false,
