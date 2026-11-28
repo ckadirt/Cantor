@@ -164,7 +164,7 @@ pub fn declared(variant: &InstalledVariant, catalog: Option<&Catalog>) -> Option
 /// background probe loads it and pushes a fresh `NodeInfo`. Each capability's
 /// stage arc is the catalog's when declared, else the engine's path for an
 /// audio act: `encode` where the build has it, then `diffuse` and `decode`.
-/// An audio act skips planning and codes.
+/// Score- and token-conditioned engines declare CODES explicitly.
 pub fn advertised(
     declared: Option<&DeclaredAudio>,
     engine: Option<&(Vec<CapabilityKind>, Vec<Stage>)>,
@@ -172,6 +172,10 @@ pub fn advertised(
     let (Some(declared), Some((wired, stages))) = (declared, engine) else {
         return Vec::new();
     };
+    let available: Vec<_> = stages
+        .iter()
+        .map(|stage| crate::checkpoints::protocol_stage(*stage))
+        .collect();
     let audio_arc: Vec<GenerationStage> = stages
         .iter()
         .filter(|stage| matches!(stage, Stage::Encode | Stage::Diffuse | Stage::Decode))
@@ -185,6 +189,10 @@ pub fn advertised(
         .filter(|capability| {
             wired.contains(&capability.kind)
                 && declared.bound(capability.kind)
+                && capability
+                    .stages
+                    .as_ref()
+                    .is_none_or(|required| required.iter().all(|stage| available.contains(stage)))
                 && seen.insert(capability.kind)
         })
         .map(|capability| ModelCapability {
@@ -541,6 +549,7 @@ mod tests {
                 tune: Vec::new(),
             }),
             extend: Some(ExtendBinding {
+                append_tail: false,
                 fields: Default::default(),
                 start_field: "repainting_start".into(),
                 end_field: "repainting_end".into(),
@@ -737,8 +746,24 @@ mod tests {
     }
 
     #[test]
-    fn the_published_catalog_declares_and_binds_acestep_audio() {
-        let catalog = Catalog::parse(include_str!("../../../../relay/public/catalog/v1.json"))
+    fn a_partial_engine_cannot_advertise_an_explicit_audio_arc() {
+        let mut declared = declared_with(&[CapabilityKind::Cover]);
+        declared.capabilities.0[0].stages = Some(vec![
+            GenerationStage::Encode,
+            GenerationStage::Codes,
+            GenerationStage::Diffuse,
+            GenerationStage::Decode,
+        ]);
+        let engine = (
+            vec![CapabilityKind::Cover],
+            vec![Stage::Encode, Stage::Diffuse, Stage::Decode],
+        );
+        assert!(advertised(Some(&declared), Some(&engine)).is_empty());
+    }
+
+    #[test]
+    fn the_published_catalog_declares_and_binds_each_models_audio() {
+        let catalog = Catalog::parse(include_str!("../../../../relay/public/catalog/v2.json"))
             .expect("published catalog");
         let engine = (
             vec![
@@ -746,7 +771,13 @@ mod tests {
                 CapabilityKind::Extend,
                 CapabilityKind::Timbre,
             ],
-            vec![Stage::Plan, Stage::Codes, Stage::Diffuse, Stage::Decode],
+            vec![
+                Stage::Plan,
+                Stage::Codes,
+                Stage::Encode,
+                Stage::Diffuse,
+                Stage::Decode,
+            ],
         );
         for model in &catalog.models {
             for variant in &model.variants {
@@ -777,6 +808,13 @@ mod tests {
                         model.name,
                         variant.tag
                     );
+                } else if model.name == "yue2" {
+                    assert_eq!(kinds, [CapabilityKind::Cover, CapabilityKind::Extend]);
+                    assert_eq!(
+                        act_ids(&advertised_acts(Some(&declared), &shown)),
+                        ["version", "hum", "longer"]
+                    );
+                    assert_eq!(variant.components.len(), 5);
                 } else {
                     assert!(
                         kinds.is_empty(),

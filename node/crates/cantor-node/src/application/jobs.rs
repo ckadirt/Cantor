@@ -435,6 +435,15 @@ pub(super) fn settle_act(
     if act.needs != prompt.act.capability() {
         return Some("audio.act_id");
     }
+    use cantor_proto::{ActSource, AudioSource};
+    let source = match prompt.source {
+        AudioSource::Song { .. } => ActSource::Song,
+        AudioSource::Upload { .. } if prompt.tune == Some(true) => ActSource::Tune,
+        AudioSource::Upload { .. } => ActSource::Upload,
+    };
+    if !act.sources.contains(&source) {
+        return Some("audio.source");
+    }
     if generation.caption.trim().is_empty() {
         let Some((false, default, from_source)) = act.prompt() else {
             return Some("caption");
@@ -499,7 +508,7 @@ pub(super) fn invalid_audio(
         }
         _ => {}
     }
-    let (advertised, _) = advertised_for(variant, model_root);
+    let (advertised, acts) = advertised_for(variant, model_root);
     let Some(capability) = advertised
         .iter()
         .find(|c| c.kind == prompt.act.capability())
@@ -545,6 +554,20 @@ pub(super) fn invalid_audio(
                 || prompt.tile_to_seconds.is_some()
             {
                 return Some("audio.act");
+            }
+            let side = prompt.extend_at.unwrap_or(cantor_proto::ExtendAt::End);
+            if let Some(at) = acts
+                .0
+                .iter()
+                .filter(|act| act.needs == capability.kind)
+                .flat_map(|act| &act.inputs)
+                .find_map(|input| match input {
+                    cantor_proto::ActInput::AddedLength { at, .. } => Some(at),
+                    _ => None,
+                })
+                && !at.contains(&side)
+            {
+                return Some("audio.extend_at");
             }
             let Some(added) = prompt.extend_seconds else {
                 return Some("audio.extend_seconds");

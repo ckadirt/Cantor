@@ -124,15 +124,46 @@ pub struct Progress {
     pub total: i32,
 }
 
+/// Choose the weights this job can use. YuE2 text only needs the backbone
+/// and VAE, so installing transcription weights keeps existing text jobs
+/// compatible with the same two verified generation blobs.
+pub(crate) fn generation_components<'a>(
+    variant: &'a InstalledVariant,
+    accepted: &[String],
+    has_source: bool,
+) -> Result<Option<Vec<&'a crate::catalog::Component>>> {
+    let yue2_text = variant.engine() == "yue2" && !has_source;
+    let components: Vec<_> = variant
+        .components
+        .iter()
+        .filter(|component| !yue2_text || matches!(component.role.as_str(), "lm" | "vae"))
+        .collect();
+    let installed = variant
+        .components
+        .iter()
+        .map(|component| component.digest())
+        .collect::<Result<Vec<_>>>()?;
+    let matches = installed == accepted
+        || (yue2_text
+            && components.len() == 2
+            && components
+                .iter()
+                .map(|component| component.digest())
+                .collect::<Result<Vec<_>>>()?
+                == accepted);
+    Ok(matches.then_some(components))
+}
+
 /// Maps the catalog's component roles onto paths in the blob store. The engine
 /// takes roles by the same names, which is why the catalog and the ABI agree on
 /// this vocabulary rather than each inventing one.
 pub fn components_for(
     variant: &InstalledVariant,
+    selected: Vec<&crate::catalog::Component>,
     blob_dir: &Path,
 ) -> Result<Vec<(String, PathBuf)>> {
     let mut components = Vec::new();
-    for component in &variant.components {
+    for component in selected {
         let digest = component.digest()?;
         let path = blob_dir.join(digest);
         if !path.is_file() {
@@ -414,6 +445,66 @@ fn to_i16(sample: f32) -> i16 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn yue2_repull_preserves_accepted_text_jobs_and_requires_audio_weights_for_sources() {
+        use super::generation_components;
+        use crate::catalog::Component;
+        use crate::store::InstalledVariant;
+
+        let mut variant: InstalledVariant = serde_json::from_value(serde_json::json!({
+            "model": "yue2", "tag": "3b-balanced", "components": [],
+        }))
+        .unwrap();
+        variant.components = ["lm", "vae", "mert", "transcriber", "audio_tokenizer"]
+            .into_iter()
+            .enumerate()
+            .map(|(index, role)| Component {
+                role: role.into(),
+                url: "https://example.test/weights".into(),
+                blob: format!("sha256:{index:064x}"),
+                bytes: 1,
+                quant: None,
+            })
+            .collect();
+        let all: Vec<_> = variant
+            .components
+            .iter()
+            .map(|component| component.digest().unwrap().to_owned())
+            .collect();
+        let legacy = &all[..2];
+        assert_eq!(
+            generation_components(&variant, legacy, false)
+                .unwrap()
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(
+            generation_components(&variant, &all, false)
+                .unwrap()
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(
+            generation_components(&variant, &all, true)
+                .unwrap()
+                .unwrap()
+                .len(),
+            5
+        );
+        assert!(
+            generation_components(&variant, legacy, true)
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            generation_components(&variant, &all[1..3], false)
+                .unwrap()
+                .is_none()
+        );
+    }
+
     use std::collections::BTreeMap;
 
     use cantor_proto::{ModelParameter, ParameterValue};

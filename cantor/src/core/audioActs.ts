@@ -83,9 +83,17 @@ const KNOWN_WORDS: Readonly<Record<string, ActWords>> = {
  * The words for an act: the app's own for an id it knows, else made from the
  * catalog's label, so a new act reads as itself rather than as nothing.
  */
-export function wordsForAct(act: Pick<ActView, 'id' | 'label'>): ActWords {
+export function wordsForAct(
+  act: Pick<ActView, 'id' | 'label'> & Partial<Pick<ActView, 'inputs'>>,
+): ActWords {
   const known = KNOWN_WORDS[act.id];
-  if (known !== undefined) return known;
+  if (known !== undefined) {
+    const length = act.inputs?.find(input => input.kind === 'added_length');
+    if (act.id === 'longer' && length?.at.length === 1) {
+      return { ...known, promise: `MORE OF IT, AT THE ${length.at[0].toUpperCase()}` };
+    }
+    return known;
+  }
   const label = act.label.trim() || act.id;
   return {
     eyebrow: label.toUpperCase(),

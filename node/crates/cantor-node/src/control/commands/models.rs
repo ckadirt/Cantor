@@ -237,6 +237,17 @@ pub(super) async fn run_pull<W: tokio::io::AsyncWrite + Unpin>(
                             result = &mut fetch => { result?; break; }
                         }
                     }
+                    let installed = engine_store.directory_for(artifact)?;
+                    if crate::engine::loaded_directory(&engine_name, &backend)
+                        .is_some_and(|loaded| loaded != installed)
+                    {
+                        write_line(
+                            writer,
+                            &json!({"v": CONTROL_VERSION, "id": id, "t": "note",
+                                    "msg": format!("a new {engine_name} engine is ready; run `cantor restart` to load it")}),
+                        )
+                        .await?;
+                    }
                 }
                 None => {
                     write_line(

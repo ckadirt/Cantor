@@ -149,7 +149,7 @@ new build breaks it until `cantor backends --install` and a restart.
 ### Publish a new model or engine family
 
 This should need no node release. Add the model to
-`relay/public/catalog/v1.json` and its engine builds to
+`relay/public/catalog/v2.json` (and `v1.json` while the older feed is supported) and its engine builds to
 `relay/public/backends/v1.json`, run `npm run verify:assets` in `relay/`, and
 deploy the worker. `Model::engine()` lets a model name an engine that is not
 its own name, and `required_engines()` derives what to fetch from what is

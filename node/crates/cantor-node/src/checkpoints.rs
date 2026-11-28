@@ -476,7 +476,7 @@ fn checkpoint_rank(metadata: &CheckpointMetadata) -> (u8, u32, u8) {
 /// Compared in memory only, never stored: `encode` sits between `codes` and
 /// `diffuse`, since a job that took it is past where a text job plans.
 fn filename_stage(name: &str) -> Option<u8> {
-    ["plan", "codes", "encode", "listen", "diffuse", "decode"]
+    ["plan", "encode", "codes", "listen", "diffuse", "decode"]
         .into_iter()
         .position(|stage| name.contains(&format!(".{stage}.")))
         .map(|index| index as u8 + 1)
@@ -485,8 +485,8 @@ fn filename_stage(name: &str) -> Option<u8> {
 fn stage_rank(stage: GenerationStage) -> u8 {
     match stage {
         GenerationStage::Plan => 1,
-        GenerationStage::Codes => 2,
-        GenerationStage::Encode => 3,
+        GenerationStage::Codes => 3,
+        GenerationStage::Encode => 2,
         GenerationStage::Listen => 4,
         GenerationStage::Diffuse => 5,
         GenerationStage::Decode => 6,
@@ -553,7 +553,9 @@ pub fn next_stage(stage: GenerationStage, listens: bool) -> Option<GenerationSta
 /// Whether a job may go from `from` straight to `to`: every path any job
 /// takes, which is what a stored checkpoint is checked against.
 pub fn may_follow(from: GenerationStage, to: GenerationStage) -> bool {
-    next_stage(from, false) == Some(to) || next_stage(from, true) == Some(to)
+    (from == GenerationStage::Encode && to == GenerationStage::Codes)
+        || next_stage(from, false) == Some(to)
+        || next_stage(from, true) == Some(to)
 }
 
 fn hex<const N: usize>(bytes: &[u8; N]) -> String {
@@ -730,7 +732,7 @@ mod tests {
         assert_eq!(source.stage, Stage::Diffuse);
         assert_eq!(source.input, b"ACEENC01-latents");
         assert!(filename_stage("x.encode.y") < filename_stage("x.diffuse.y"));
-        assert!(stage_rank(GenerationStage::Codes) < stage_rank(GenerationStage::Encode));
+        assert!(stage_rank(GenerationStage::Encode) < stage_rank(GenerationStage::Codes));
     }
 
     #[test]

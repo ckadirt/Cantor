@@ -7,6 +7,8 @@ import {
   modelsFor,
   stagesForCapability,
   suggestionFor,
+  wordsForAct,
+  wordsForId,
 } from '../audioActs';
 import { actOn, inputOf } from '../protocol/acts';
 
@@ -18,6 +20,15 @@ function node(patch: Record<string, unknown> = {}) {
   if (!parsed) throw new Error('fixture did not parse');
   return parsed;
 }
+
+it('describes an end-only Longer act from its declared placement', () => {
+  expect(wordsForAct({
+    id: 'longer',
+    label: 'Longer',
+    inputs: [{ kind: 'added_length', step_seconds: 30, at: ['end'] }],
+  }).promise).toBe('MORE OF IT, AT THE END');
+  expect(wordsForId('longer').promise).toBe('MORE OF IT, AT THE END OR THE START');
+});
 
 describe('audio acts from declared capabilities', () => {
   it('offers each act only on the models that declare what it needs', () => {

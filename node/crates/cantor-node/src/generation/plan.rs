@@ -8,7 +8,6 @@ use std::sync::LazyLock;
 static EMPTY_EXTENSIONS: LazyLock<BTreeMap<String, cantor_proto::ParameterValue>> =
     LazyLock::new(BTreeMap::new);
 
-use anyhow::Result;
 use cantor_proto::ErrorCode;
 
 use super::WorkerFailure;
@@ -16,7 +15,7 @@ use crate::accel;
 use crate::audio::{acts, prepare};
 use crate::backends::{BackendManifest, EngineStore, machine_arch};
 use crate::engine::{LoadOptions, Stage};
-use crate::generate::{Request, components_for, engine_fields};
+use crate::generate::{Request, components_for, engine_fields, generation_components};
 use crate::library::WorkItem;
 use crate::runtime::SharedState;
 use crate::store::Store;
@@ -30,6 +29,7 @@ pub(crate) struct GenerationPlan {
     /// audio act starts at `encode`, its source to latents (`diffuse` on an
     /// engine without it): there is nothing to plan or code.
     pub(super) entry: Option<Stage>,
+    pub(super) codes_after_encode: bool,
     /// For an extension: the source's samples and where they sit in the
     /// result, to be put back exactly after decoding.
     pub(super) restore: Option<SourceRestore>,
@@ -38,7 +38,13 @@ pub(crate) struct GenerationPlan {
 #[derive(Clone, Debug)]
 pub(crate) struct SourceRestore {
     pub(super) source: PathBuf,
-    pub(super) offset_seconds: f64,
+    pub(super) placement: SourcePlacement,
+}
+
+#[derive(Clone, Debug)]
+pub(super) enum SourcePlacement {
+    Overlay(f64),
+    AppendTail(u32),
 }
 
 pub(crate) async fn resolve(
@@ -74,19 +80,19 @@ pub(crate) async fn resolve(
             "The installed model provenance no longer matches this job.",
         ));
     }
-    let installed_digests = variant
-        .components
-        .iter()
-        .map(|component| component.digest().map(str::to_owned))
-        .collect::<Result<Vec<_>>>()
-        .map_err(WorkerFailure::from_internal)?;
-    if installed_digests != work.component_digests {
-        return Err(WorkerFailure::permanent(
+    let selected = generation_components(
+        &variant,
+        &work.component_digests,
+        work.generation.audio.is_some(),
+    )
+    .map_err(WorkerFailure::from_internal)?
+    .ok_or_else(|| {
+        WorkerFailure::permanent(
             ErrorCode::ModelUnavailable,
             "The exact accepted model components are no longer installed.",
-        ));
-    }
-    let components = components_for(&variant, &store.blob_dir()).map_err(|error| {
+        )
+    })?;
+    let components = components_for(&variant, selected, &store.blob_dir()).map_err(|error| {
         WorkerFailure::with_source(
             ErrorCode::ModelUnavailable,
             false,
@@ -235,10 +241,23 @@ pub(crate) async fn resolve(
         extensions: fields,
     };
 
+    let codes_after_encode = work.generation.audio.as_ref().is_some_and(|prompt| {
+        variant.capabilities.as_ref().is_some_and(|caps| {
+            caps.0.iter().any(|cap| {
+                cap.kind == prompt.act.capability()
+                    && cap.stages.as_ref().is_some_and(|stages| {
+                        stages.starts_with(&[
+                            cantor_proto::GenerationStage::Encode,
+                            cantor_proto::GenerationStage::Codes,
+                        ])
+                    })
+            })
+        })
+    });
     let restore = audio.and_then(|(_, prepared, restore)| {
-        restore.map(|offset_seconds| SourceRestore {
+        restore.map(|placement| SourceRestore {
             source: prepared.path,
-            offset_seconds,
+            placement,
         })
     });
     Ok(GenerationPlan {
@@ -246,6 +265,7 @@ pub(crate) async fn resolve(
         components,
         options,
         request,
+        codes_after_encode,
         entry: work.generation.audio.as_ref().map(|_| Stage::Encode),
         restore,
     })
@@ -262,7 +282,7 @@ async fn resolve_audio(
     (
         std::collections::BTreeMap<String, serde_json::Value>,
         prepare::PreparedSource,
-        Option<f64>,
+        Option<SourcePlacement>,
     ),
     WorkerFailure,
 > {
@@ -330,6 +350,13 @@ async fn resolve_audio(
             )
         },
     )?;
-    let restore = acts::kept_source_seconds(prompt);
+    let restore = acts::kept_source_seconds(prompt).map(|offset| {
+        match (binding.extend.as_ref(), prompt.extend_seconds) {
+            (Some(binding), Some(added)) if binding.append_tail => {
+                SourcePlacement::AppendTail(added)
+            }
+            _ => SourcePlacement::Overlay(offset),
+        }
+    });
     Ok((fields, prepared, restore))
 }

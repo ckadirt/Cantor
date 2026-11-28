@@ -18,7 +18,7 @@ use serde_json::Value;
 pub const SCHEMA_VERSION: u64 = 1;
 /// Served by cantorfm.com. The relay serves the same file for nodes built
 /// before it moved there, and must go on doing so while any of them run.
-pub const DEFAULT_CATALOG_URL: &str = "https://cantorfm.com/catalog/v1.json";
+pub const DEFAULT_CATALOG_URL: &str = "https://cantorfm.com/catalog/v2.json";
 const CATALOG_TIMEOUT: Duration = Duration::from_secs(20);
 /// A blob digest is `sha256:` followed by 64 hex characters.
 const DIGEST_PREFIX: &str = "sha256:";
@@ -132,6 +132,10 @@ pub struct CoverStop {
 /// ends in seconds of the source's timeline, before it (negative) or past it.
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 pub struct ExtendBinding {
+    /// The decoder returns a short context and ending. Append only the ending
+    /// to the prepared source at its own sample rate.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub append_tail: bool,
     #[serde(default)]
     pub fields: BTreeMap<String, Value>,
     pub start_field: String,

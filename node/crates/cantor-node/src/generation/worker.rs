@@ -222,6 +222,7 @@ mod tests {
                 options: LoadOptions::default(),
                 request: Request::new("fake generation"),
                 entry: None,
+                codes_after_encode: false,
                 restore: None,
             },
         )

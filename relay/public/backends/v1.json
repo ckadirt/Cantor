@@ -32,6 +32,30 @@
           "url": "https://ckpts.cantorfm.com/backends/770cf30f3394/acestep-engine-cpu-arm64.tar.gz",
           "sha256": "b2a8df64687782075d8778b63f097cbb28fc76e2e2bfc359d11bd75a6ba8dbb2",
           "bytes": 13889385
+        },
+        {
+          "backend": "cpu",
+          "arch": "aarch64-apple-darwin",
+          "os": "macos",
+          "url": "https://github.com/ckadirt/Cantor/releases/download/v0.2.12/acestep-engine-cpu-aarch64-apple-darwin.tar.gz",
+          "sha256": "589f351e7277ccea657ef80f1fafced6ff250d37ad24c97b23b10bd51c50056e",
+          "bytes": 1653576
+        },
+        {
+          "backend": "cpu",
+          "arch": "x86_64-apple-darwin",
+          "os": "macos",
+          "url": "https://github.com/ckadirt/Cantor/releases/download/v0.2.12/acestep-engine-cpu-x86_64-apple-darwin.tar.gz",
+          "sha256": "7b0dfec67c61e93e547b2234d617afcc36857778c0580adb253500529b231339",
+          "bytes": 1834061
+        },
+        {
+          "backend": "metal",
+          "arch": "aarch64-apple-darwin",
+          "os": "macos",
+          "url": "https://github.com/ckadirt/Cantor/releases/download/v0.2.12/acestep-engine-metal-aarch64-apple-darwin.tar.gz",
+          "sha256": "67dfd3911da5723ecaa4efb87ccfb8c4630a5c8a7fceffa593d898186b11cb2d",
+          "bytes": 1827601
         }
       ]
     },
@@ -95,57 +119,75 @@
       "backends": [
         {
           "backend": "cpu",
+          "arch": "arm64",
+          "os": "linux",
+          "bytes": 1958369,
+          "sha256": "b852ed986c920f3108d188b432133aefa8355170bd2f86a8716eb2b0eebc7803",
+          "url": "https://ckpts.cantorfm.com/backends/a1d33bcc8dc9/yue2-engine-linux-cpu-arm64.tar.gz"
+        },
+        {
+          "backend": "cpu",
           "arch": "x86_64",
-          "bytes": 7768386,
-          "sha256": "66a0b88daa20b4da7e14b1b4aed7d39fe4f6003015d887fdd71a6ee1826425d1",
-          "url": "https://ckpts.cantorfm.com/backends/25455ed8a916/yue2-engine-cpu-x86_64.tar.gz"
+          "os": "linux",
+          "bytes": 7908719,
+          "sha256": "a28767cf06eeee945cc90ffb89a8c5dd5038ec2db6d2c4385c6141656ed4e2b4",
+          "url": "https://ckpts.cantorfm.com/backends/a1d33bcc8dc9/yue2-engine-linux-cpu-x86_64.tar.gz"
         },
         {
           "backend": "cuda12",
           "arch": "x86_64",
-          "bytes": 72993755,
-          "sha256": "c7420b1718589a1cc641d0e6da0fd803c0c13a88f4e74a01c55b0366d5125039",
-          "url": "https://ckpts.cantorfm.com/backends/25455ed8a916/yue2-engine-cuda12-x86_64.tar.gz"
-        },
-        {
-          "backend": "cpu",
-          "arch": "arm64",
           "os": "linux",
-          "url": "https://ckpts.cantorfm.com/backends/d43af5015d85/yue2-engine-linux-cpu-arm64.tar.gz",
-          "sha256": "1321b854a9f33333ecaa30b482896da19d5f13211c78033542ed46636b84c882",
-          "bytes": 1833124
+          "bytes": 73181134,
+          "sha256": "91d7fd1fb1c9c8f391aeb111d2db2e129bb2cfe756402ad6255dd505550269b0",
+          "url": "https://ckpts.cantorfm.com/backends/a1d33bcc8dc9/yue2-engine-linux-cuda12-x86_64.tar.gz"
         },
         {
           "backend": "vulkan",
           "arch": "x86_64",
           "os": "linux",
-          "url": "https://ckpts.cantorfm.com/backends/7fd3f2455e86/yue2-engine-linux-vulkan-x86_64.tar.gz",
-          "sha256": "2a039b9261fd6afb96bd2f222a3228a521724d660b56a5a54a75775de22bc28d",
-          "bytes": 20302662
+          "bytes": 20443085,
+          "sha256": "6f1c206db037e13f91a861f22b8185d9f4ef9a3477a90a6aadff8f158cbd4b2f",
+          "url": "https://ckpts.cantorfm.com/backends/a1d33bcc8dc9/yue2-engine-linux-vulkan-x86_64.tar.gz"
+        },
+        {
+          "backend": "cpu",
+          "arch": "arm64",
+          "os": "macos",
+          "bytes": 1742695,
+          "sha256": "6f9a38b77a3e21afcb9ab5c82fac502fb397d1bd471c0d40dfbc412d31c9b54b",
+          "url": "https://ckpts.cantorfm.com/backends/a1d33bcc8dc9/yue2-engine-macos-cpu-arm64.tar.gz"
         },
         {
           "backend": "cpu",
           "arch": "x86_64",
           "os": "macos",
-          "url": "https://ckpts.cantorfm.com/backends/9061e660d79b/yue2-engine-macos-cpu-x86_64.tar.gz",
-          "sha256": "dd67d7f3e74c15c33d7372cf6aebc8296ff4fd8c3546b0e54647d4a863ec0cb7",
-          "bytes": 1860244
-        },
-        {
-          "backend": "cpu",
-          "arch": "arm64",
-          "os": "macos",
-          "url": "https://ckpts.cantorfm.com/backends/9061e660d79b/yue2-engine-macos-cpu-arm64.tar.gz",
-          "sha256": "471aa2113c182bef42ae117c93fe2158ac42d31aab0783c8f968d3328bb76a6e",
-          "bytes": 1628677
+          "bytes": 1988718,
+          "sha256": "d1f44815c1146cf16f504bbf1f9d5a00607ec8f9ae33e33d7be990bbb0c5af88",
+          "url": "https://ckpts.cantorfm.com/backends/a1d33bcc8dc9/yue2-engine-macos-cpu-x86_64.tar.gz"
         },
         {
           "backend": "metal",
           "arch": "arm64",
           "os": "macos",
-          "url": "https://ckpts.cantorfm.com/backends/9061e660d79b/yue2-engine-macos-metal-arm64.tar.gz",
-          "sha256": "5cc2ca5932dc3c84911db6ab371eaf8f76654f062b14173a5603a80eb5df34fe",
-          "bytes": 2676262
+          "bytes": 2790089,
+          "sha256": "c8a5f8585a724495a4bcd376962fc7a6a5b79c0fd46b2f83e3b7df2f30a12015",
+          "url": "https://ckpts.cantorfm.com/backends/a1d33bcc8dc9/yue2-engine-macos-metal-arm64.tar.gz"
+        },
+        {
+          "backend": "cpu",
+          "arch": "x86_64",
+          "os": "windows",
+          "bytes": 1017148,
+          "sha256": "a20bd176e03bf275cee19a9ca7957398fa09e2547545b649907de682aa70b63f",
+          "url": "https://ckpts.cantorfm.com/backends/a1d33bcc8dc9/yue2-engine-windows-cpu-x86_64.tar.gz"
+        },
+        {
+          "backend": "vulkan",
+          "arch": "x86_64",
+          "os": "windows",
+          "bytes": 13277771,
+          "sha256": "a2a3ffa7e15fb76da5dde72ea65004ff92bf2c844c2ef1120305fa777b3e70c6",
+          "url": "https://ckpts.cantorfm.com/backends/a1d33bcc8dc9/yue2-engine-windows-vulkan-x86_64.tar.gz"
         }
       ]
     }
