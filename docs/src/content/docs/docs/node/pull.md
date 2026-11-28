@@ -37,6 +37,20 @@ weights again.
 | `acestep` | `1.5-fast` · `1.5-balanced` · `1.5-quality` | 3.3 – 8.1 GB | Apache-2.0 |
 | `levo2` | `1.0-fast` · `1.0-balanced` · `1.0-quality` | 2.6 – 10.1 GB | Tencent SongGeneration License: academic, research and education only |
 | `minimax-music3` | `1.0-fast` · `1.0-balanced` · `1.0-quality` | 7.6 – 26.6 GB | MiniMax Music 3 Community License |
+| `yue2` | `3b-fast` · `3b-balanced` · `3b-quality` | 4.2 – 8.8 GB | CC BY-NC 4.0 |
+
+### YuE2 covers, tunes, and longer songs
+
+With Cantor node 0.2.13 or later, pull any YuE2 variant to install text generation
+and the weights for audio acts in one operation. If you already have YuE2,
+run `cantor upgrade` and pull your variant again. The node reuses the weights
+already on disk. If the pull reports that a new engine is ready, run
+`cantor restart` to activate it.
+
+In the app, use **A version** on a song to arrange its melody and chords with
+an optional style prompt and your choice of lyrics. Use **A tune** in the
+composer to record a melody. **Longer** adds audio at the end of a song held
+by the node.
 
 `acestep:1.5-quality` is the one we recommend. `acestep:1.5-fast` is the
 lightest, for a small disk or a CPU. [`cantor list --all`](/docs/node/list/)
