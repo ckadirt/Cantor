@@ -37,15 +37,9 @@ cantor pull
 ```
 
 With no argument it opens a chooser. `acestep:1.5-quality` is the one we
-recommend: about 8.1 GB, and the best songs ACE-Step makes. On a smaller disk or
-a CPU-only machine, `acestep:1.5-fast` is about 3.3 GB and quicker. See
+recommend: about 8.7 GB, and the best songs ACE-Step makes. On a smaller disk or
+a CPU-only machine, `acestep:1.5-fast` is about 3.5 GB and quicker. See
 [`cantor pull`](/docs/node/pull/) for the whole catalog.
-
-For covers, recorded tunes, and song endings with [YuE2](/docs/node/yue2/), run:
-
-```sh
-cantor pull yue2:3b-balanced
-```
 
 ## Pair your phone
 

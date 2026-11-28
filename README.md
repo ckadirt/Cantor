@@ -27,10 +27,10 @@ A node runs several model families, each with its own engine for your hardware
 
 | Model | Licence |
 | --- | --- |
-| `acestep` (ACE-Step 1.5) | Apache-2.0 |
-| `levo2` (Tencent SongGeneration) | academic, research and education only |
-| `minimax-music3` | MiniMax Music 3 Community License |
-| [`yue2` (YuE2)](https://cantorfm.com/docs/node/yue2/) | CC BY-NC 4.0 |
+| [`acestep` (ACE-Step 1.5)](https://cantorfm.com/docs/models/acestep/) | Apache-2.0 |
+| [`levo2` (Tencent SongGeneration)](https://cantorfm.com/docs/models/levo2/) | academic, research and education only |
+| [`minimax-music3`](https://cantorfm.com/docs/models/minimax-music3/) | MiniMax Music 3 Community License |
+| [`yue2` (YuE2)](https://cantorfm.com/docs/models/yue2/) | CC BY-NC 4.0 |
 
 `cantor list --all` shows the live catalog and what fits your machine.
 

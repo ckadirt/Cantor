@@ -118,7 +118,7 @@ With node 0.2.13 or later, `cantor pull yue2:3b-balanced` installs the
 generation model, VAE, MERT-v2-FullSong, SheetSage2, and the real-audio
 tokenizer from R2. The three audio checkpoints share content hashes across
 all YuE2 variants. Existing installs reuse their generation weights when
-you pull again. [YuE2 user guide](https://cantorfm.com/docs/node/yue2/)
+you pull again. [YuE2 user guide](https://cantorfm.com/docs/models/yue2/)
 
 ## Backends and generating
 

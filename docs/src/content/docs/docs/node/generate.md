@@ -48,8 +48,8 @@ completed /home/you/.local/share/cantor/…/master.wav (exported to /home/you/bl
 
 Three ways to start from a sound instead of from nothing.
 [`cantor list --can`](/docs/node/list/) shows which installed models offer each
-capability. See the [YuE2 examples](/docs/node/yue2/#from-the-terminal) to
-try a cover, tune, or song ending.
+capability. The [model guides](/docs/node/pull/#the-catalog) show
+commands for each model.
 
 **A version of a song.** `--version-of SONG` uses a song as the source for the
 style you describe. Models with a Follow control accept `--closeness 0..1`.

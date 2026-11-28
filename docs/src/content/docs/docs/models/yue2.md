@@ -1,14 +1,14 @@
 ---
 title: YuE2
 description: Make songs, arrange covers, turn tunes into songs, and add song endings with YuE2.
-eyebrow: The node · Models
+eyebrow: Models
 ---
 
 YuE2 makes songs from a style prompt and optional lyrics. It can also
 arrange a song around a recording's melody and chords, build a song from
 a tune you record, or add an ending to a song.
 
-## Install YuE2
+## Install
 
 Use Cantor node 0.2.13 or later. If you already have a node, run
 [`cantor upgrade`](/docs/node/upgrade/) before pulling YuE2.
@@ -27,7 +27,8 @@ default generation steps, or Quality for the BF16 generation weights.
 | `yue2:3b-quality` | 8.8 GB |
 
 These are decimal gigabytes. A pull also downloads the engine and any required
-runtime. All three variants carry the CC BY-NC 4.0 licence.
+runtime. YuE2 has CPU backends on Linux and macOS, CUDA and Vulkan on Linux
+x86-64, and Metal on Apple Silicon. All variants carry the CC BY-NC 4.0 licence.
 
 One pull downloads all five model files from R2. The generation backbone
 predicts music codes and the VAE decodes the finished sound. MERT-v2-FullSong
@@ -39,7 +40,7 @@ If you already have YuE2, pull your variant again after upgrading to fetch
 the three audio files and reuse the generation weights on disk. Run
 `cantor restart` if the pull reports that a new engine is ready.
 
-## Make something in the app
+## In the app
 
 - **A version.** Open a song or a recording in the phone library and choose
   **A version**. YuE2 follows the melody and chords it transcribes. Leave the

@@ -34,13 +34,13 @@ weights again.
 
 | Model | Tags | Size | Licence |
 | --- | --- | --- | --- |
-| `acestep` | `1.5-fast` · `1.5-balanced` · `1.5-quality` | 3.3 – 8.1 GB | Apache-2.0 |
-| `levo2` | `1.0-fast` · `1.0-balanced` · `1.0-quality` | 2.6 – 10.1 GB | Tencent SongGeneration License: academic, research and education only |
-| `minimax-music3` | `1.0-fast` · `1.0-balanced` · `1.0-quality` | 7.6 – 26.6 GB | MiniMax Music 3 Community License |
-| [`yue2`](/docs/node/yue2/) | `3b-fast` · `3b-balanced` · `3b-quality` | 4.2 – 8.8 GB | CC BY-NC 4.0 |
+| [`acestep`](/docs/models/acestep/) | `1.5-fast` · `1.5-balanced` · `1.5-quality` | 3.5 – 8.7 GB | Apache-2.0 |
+| [`levo2`](/docs/models/levo2/) | `1.0-fast` · `1.0-balanced` · `1.0-quality` | 2.8 – 10.9 GB | Tencent SongGeneration License: academic, research and education only |
+| [`minimax-music3`](/docs/models/minimax-music3/) | `1.0-fast` · `1.0-balanced` · `1.0-quality` | 8.1 – 28.5 GB | MiniMax Music 3 Community License |
+| [`yue2`](/docs/models/yue2/) | `3b-fast` · `3b-balanced` · `3b-quality` | 4.2 – 8.8 GB | CC BY-NC 4.0 |
 
-[YuE2](/docs/node/yue2/) includes text generation, covers, recorded tunes,
-and song endings in one pull on node 0.2.13 or later.
+Sizes are for model weights in decimal gigabytes. Open a model guide for its
+app controls, CLI examples, and available backends.
 
 `acestep:1.5-quality` is the one we recommend. `acestep:1.5-fast` is the
 lightest, for a small disk or a CPU. [`cantor list --all`](/docs/node/list/)

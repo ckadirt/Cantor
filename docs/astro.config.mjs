@@ -58,7 +58,13 @@ export default defineConfig({
             },
             {
               label: 'Models',
-              items: ['pull', 'list', 'rm', 'backends', 'yue2'].map((c) => `docs/node/${c}`),
+              items: [
+                ...['pull', 'list', 'rm', 'backends'].map((c) => `docs/node/${c}`),
+                {
+                  label: 'Model guides',
+                  items: ['acestep', 'levo2', 'minimax-music3', 'yue2'].map((model) => `docs/models/${model}`),
+                },
+              ],
             },
             {
               label: 'Phones',

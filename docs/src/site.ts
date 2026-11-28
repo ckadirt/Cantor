@@ -50,4 +50,6 @@ export const REDIRECTS: Record<string, string> = {
   '/github': SITE.github,
   '/releases': `${SITE.github}/releases`,
   '/start': '/docs/start/',
+  '/docs/node/yue2': '/docs/models/yue2/',
+  '/docs/node/yue2/': '/docs/models/yue2/',
 };
